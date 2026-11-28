@@ -1,0 +1,11 @@
+{
+  "name": "ceyloncompass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CeylonCompass — AI-Powered Accessible Tourism Companion (Explore Sri Lanka. Your Way.)",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "start:server": "npm --prefix server start",
+    "test:server": "npm --prefix server test"
+  }
+}

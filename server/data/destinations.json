@@ -1,0 +1,426 @@
+[
+  {
+    "id": "pasikudah-beach",
+    "name": "Pasikudah Beach & Coastal Promenade",
+    "region": "Eastern Province",
+    "district": "Batticaloa",
+    "coordinates": { "lat": 7.9283, "lng": 81.5617 },
+    "description": "A crescent-shaped shallow bay on Sri Lanka's east coast known for calm turquoise water and resort-lined beachfront access.",
+    "categories": ["beach", "relaxation", "coastal", "family"],
+    "budgetTier": "moderate",
+    "estimatedDailyCostLKR": {
+      "min": 2500,
+      "max": 9500,
+      "note": "Approximate local food, tuk-tuk, and optional resort day-use range; public beach access is free."
+    },
+    "recommendedDurationHours": 4,
+    "transportAccess": ["public", "tuktuk", "private_van", "accessible_van"],
+    "highlights": [
+      "Calm shallow bay suitable for gentle wading",
+      "Flat coastal resort zone with paved walkways",
+      "Dry-season calm waters typically between May and September"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "confirmed",
+      "wheelchairRestroom": "confirmed",
+      "pavedLowGradientPaths": "confirmed",
+      "sensoryQuietZones": "confirmed",
+      "accessibleParkingDropoff": "confirmed",
+      "tactileOrAudioGuides": "unknown",
+      "notes": "Demo scenario: models step-free coastal resort promenade access and accessible restroom availability; verify specific resort facilities before arrival."
+    },
+    "nearbyServiceIds": ["svc-pasikudah-van", "svc-batticaloa-hospital", "svc-pasikudah-reststop"],
+    "sources": [
+      {
+        "label": "Sri Lanka Tourism Development Authority (SLTDA)",
+        "url": "https://www.srilanka.travel/"
+      },
+      {
+        "label": "Pasikudah Geographic Reference (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Pasikudah"
+      }
+    ],
+    "dataVerificationStatus": "simulated_demo",
+    "isDemoData": true
+  },
+  {
+    "id": "batticaloa-fort-lagoon",
+    "name": "Batticaloa Fort & Lagoon Waterfront",
+    "region": "Eastern Province",
+    "district": "Batticaloa",
+    "coordinates": { "lat": 7.7119, "lng": 81.7024 },
+    "description": "17th-century coastal fort originally built by the Portuguese and expanded by the Dutch, framed by the scenic Batticaloa Lagoon.",
+    "categories": ["heritage", "culture", "lagoon", "photography"],
+    "budgetTier": "budget",
+    "estimatedDailyCostLKR": {
+      "min": 1000,
+      "max": 4500,
+      "note": "Approximate local transport and snacks range; exterior fort grounds and lagoon park are open public spaces."
+    },
+    "recommendedDurationHours": 3,
+    "transportAccess": ["public", "tuktuk", "private_van", "accessible_van"],
+    "highlights": [
+      "Historic Dutch-era rampart walls overlooking Batticaloa Lagoon",
+      "Level waterfront road suitable for slow scenic strolls",
+      "Gateway to Kallady Bridge and local East Coast heritage"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "confirmed",
+      "wheelchairRestroom": "confirmed",
+      "pavedLowGradientPaths": "confirmed",
+      "sensoryQuietZones": "confirmed",
+      "accessibleParkingDropoff": "confirmed",
+      "tactileOrAudioGuides": "unknown",
+      "notes": "Demo scenario: models paved lagoon promenade and municipal accessible restroom access; interior historic masonry walls may still have uneven surfaces."
+    },
+    "nearbyServiceIds": ["svc-batticaloa-tuktuk", "svc-batticaloa-hospital", "svc-batticaloa-cafe"],
+    "sources": [
+      {
+        "label": "Batticaloa Fort Reference (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Batticaloa_Fort"
+      },
+      {
+        "label": "Sri Lanka Tourism Official Portal",
+        "url": "https://www.srilanka.travel/"
+      }
+    ],
+    "dataVerificationStatus": "simulated_demo",
+    "isDemoData": true
+  },
+  {
+    "id": "deegavapi-stupa",
+    "name": "Deegavapi Raja Maha Viharaya Precinct",
+    "region": "Eastern Province",
+    "district": "Ampara",
+    "coordinates": { "lat": 7.2842, "lng": 81.7867 },
+    "description": "Ancient sacred Buddhist stupa and archaeological temple precinct in Ampara District near Oluvil, set in flat rural surroundings.",
+    "categories": ["heritage", "spiritual", "culture", "history"],
+    "budgetTier": "budget",
+    "estimatedDailyCostLKR": {
+      "min": 800,
+      "max": 3500,
+      "note": "Approximate local transport and temple offering/refreshment range; no formal entrance ticket verified."
+    },
+    "recommendedDurationHours": 2,
+    "transportAccess": ["public", "tuktuk", "private_van"],
+    "highlights": [
+      "Major historic Buddhist pilgrimage site in Eastern Sri Lanka",
+      "Close to Oluvil and South Eastern University of Sri Lanka",
+      "Peaceful rural courtyard setting"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "unknown",
+      "wheelchairRestroom": "unknown",
+      "pavedLowGradientPaths": "unknown",
+      "sensoryQuietZones": "confirmed",
+      "accessibleParkingDropoff": "confirmed",
+      "tactileOrAudioGuides": "unavailable",
+      "notes": "Real-world record with unverified accessibility details: grounds are generally flat, but active restoration zones, footwear removal rules, and restroom accessibility are unconfirmed."
+    },
+    "nearbyServiceIds": ["svc-ampara-transport", "svc-kalmunai-medical", "svc-oluvil-reststop"],
+    "sources": [
+      {
+        "label": "Deegavapi Reference (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Deegavapi"
+      }
+    ],
+    "dataVerificationStatus": "partially_verified",
+    "isDemoData": false
+  },
+  {
+    "id": "arugam-bay-point",
+    "name": "Arugam Bay & Pottuvil Lagoon",
+    "region": "Eastern Province",
+    "district": "Ampara",
+    "coordinates": { "lat": 6.85, "lng": 81.8333 },
+    "description": "Internationally recognized surf bay and coastal village in Ampara District paired with tranquil mangrove lagoons in nearby Pottuvil.",
+    "categories": ["beach", "adventure", "coastal", "lagoon"],
+    "budgetTier": "moderate",
+    "estimatedDailyCostLKR": {
+      "min": 3000,
+      "max": 12000,
+      "note": "Approximate meal, tuk-tuk, and optional board rental/lagoon tour range."
+    },
+    "recommendedDurationHours": 5,
+    "transportAccess": ["public", "tuktuk", "private_van"],
+    "highlights": [
+      "Famous Main Point and beginner-friendly Whiskey Point surf bays",
+      "Mangrove wildlife and birding along Pottuvil Lagoon",
+      "Lively coastal dining street"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "unknown",
+      "wheelchairRestroom": "unknown",
+      "pavedLowGradientPaths": "unavailable",
+      "sensoryQuietZones": "unavailable",
+      "accessibleParkingDropoff": "unknown",
+      "tactileOrAudioGuides": "unavailable",
+      "notes": "Real-world record: sandy beach paths and unpaved side lanes limit independent wheelchair movement; specific café restroom access is unverified."
+    },
+    "nearbyServiceIds": ["svc-arugam-tuktuk", "svc-kalmunai-medical", "svc-pottuvil-dining"],
+    "sources": [
+      {
+        "label": "Arugam Bay Reference (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Arugam_Bay"
+      },
+      {
+        "label": "Sri Lanka Tourism Official Portal",
+        "url": "https://www.srilanka.travel/"
+      }
+    ],
+    "dataVerificationStatus": "partially_verified",
+    "isDemoData": false
+  },
+  {
+    "id": "kumana-national-park",
+    "name": "Kumana National Park",
+    "region": "Eastern Province",
+    "district": "Ampara",
+    "coordinates": { "lat": 6.5817, "lng": 81.7042 },
+    "description": "Renowned eastern wildlife and bird sanctuary featuring Kumana Villu mangrove swamps, migratory waterbirds, elephants, and leopards.",
+    "categories": ["wildlife", "nature", "photography", "adventure"],
+    "budgetTier": "flexible",
+    "estimatedDailyCostLKR": {
+      "min": 14000,
+      "max": 32000,
+      "note": "Approximate park entry and 4x4 safari jeep charter estimate; check DWC for current official park tariffs."
+    },
+    "recommendedDurationHours": 6,
+    "transportAccess": ["private_van"],
+    "highlights": [
+      "Major breeding and nesting swamp for migratory waterbirds",
+      "Less crowded wildlife tracks than Yala",
+      "High biodiversity across coastal lagoons and dry-zone forest"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "unavailable",
+      "wheelchairRestroom": "unavailable",
+      "pavedLowGradientPaths": "unavailable",
+      "sensoryQuietZones": "confirmed",
+      "accessibleParkingDropoff": "unknown",
+      "tactileOrAudioGuides": "unavailable",
+      "notes": "Real-world record: requires boarding high-clearance 4x4 safari jeeps over rough unpaved park tracks; step-free access is unavailable."
+    },
+    "nearbyServiceIds": ["svc-arugam-tuktuk", "svc-kumana-guide", "svc-kalmunai-medical"],
+    "sources": [
+      {
+        "label": "Department of Wildlife Conservation Sri Lanka",
+        "url": "https://www.dwc.gov.lk/"
+      },
+      {
+        "label": "Kumana National Park Reference (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Kumana_National_Park"
+      }
+    ],
+    "dataVerificationStatus": "partially_verified",
+    "isDemoData": false
+  },
+  {
+    "id": "gal-oya-national-park",
+    "name": "Gal Oya National Park & Senanayake Samudraya",
+    "region": "Eastern-Uva Border",
+    "district": "Ampara",
+    "coordinates": { "lat": 7.2167, "lng": 81.3667 },
+    "description": "Inland national park surrounding Sri Lanka's largest reservoir, famed for boat safaris and wild elephants swimming between islands.",
+    "categories": ["wildlife", "nature", "lagoon", "photography"],
+    "budgetTier": "flexible",
+    "estimatedDailyCostLKR": {
+      "min": 13000,
+      "max": 30000,
+      "note": "Approximate safari boat/jeep and DWC entry range; verify park fees directly with DWC."
+    },
+    "recommendedDurationHours": 5,
+    "transportAccess": ["private_van"],
+    "highlights": [
+      "Unique boat safari on Senanayake Samudraya reservoir",
+      "Chance to observe swimming Asian elephants",
+      "Tranquil inland mountain-and-lake scenery"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "unavailable",
+      "wheelchairRestroom": "unknown",
+      "pavedLowGradientPaths": "unavailable",
+      "sensoryQuietZones": "confirmed",
+      "accessibleParkingDropoff": "unknown",
+      "tactileOrAudioGuides": "unavailable",
+      "notes": "Real-world record: boarding safari boats from sloped reservoir banks and forest jeep tracks are not step-free."
+    },
+    "nearbyServiceIds": ["svc-ampara-transport", "svc-kumana-guide"],
+    "sources": [
+      {
+        "label": "Department of Wildlife Conservation Sri Lanka",
+        "url": "https://www.dwc.gov.lk/"
+      },
+      {
+        "label": "Gal Oya National Park Reference (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Gal_Oya_National_Park"
+      }
+    ],
+    "dataVerificationStatus": "partially_verified",
+    "isDemoData": false
+  },
+  {
+    "id": "koneswaram-fort-frederick",
+    "name": "Fort Frederick & Koneswaram Headland",
+    "region": "Eastern Province",
+    "district": "Trincomalee",
+    "coordinates": { "lat": 8.5825, "lng": 81.2456 },
+    "description": "Historic coastal fort and cliffside Hindu temple perched atop Swami Rock overlooking Trincomalee's natural harbor.",
+    "categories": ["heritage", "spiritual", "culture", "coastal"],
+    "budgetTier": "budget",
+    "estimatedDailyCostLKR": {
+      "min": 1200,
+      "max": 4500,
+      "note": "Approximate local transport and offering range; temple entry is generally free for visitors."
+    },
+    "recommendedDurationHours": 3,
+    "transportAccess": ["public", "tuktuk", "private_van"],
+    "highlights": [
+      "Dramatic Indian Ocean views from Swami Rock cliff",
+      "Historic Koneswaram shrine and colonial fort ramparts",
+      "Spotted deer roaming inside Fort Frederick grounds"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "unavailable",
+      "wheelchairRestroom": "unknown",
+      "pavedLowGradientPaths": "unavailable",
+      "sensoryQuietZones": "unknown",
+      "accessibleParkingDropoff": "confirmed",
+      "tactileOrAudioGuides": "unavailable",
+      "notes": "Real-world record: vehicles can drop off near Fort Frederick approach, but reaching the upper Koneswaram cliff shrine involves steep gradients and steps."
+    },
+    "nearbyServiceIds": ["svc-trinco-transport", "svc-trinco-medical"],
+    "sources": [
+      {
+        "label": "Koneswaram Temple Reference (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Koneswaram_Temple"
+      }
+    ],
+    "dataVerificationStatus": "partially_verified",
+    "isDemoData": false
+  },
+  {
+    "id": "pigeon-island-nilaveli",
+    "name": "Nilaveli Beach & Pigeon Island Marine Park",
+    "region": "Eastern Province",
+    "district": "Trincomalee",
+    "coordinates": { "lat": 8.6833, "lng": 81.2 },
+    "description": "White-sand shoreline at Nilaveli serving as the boat launch to Pigeon Island's coral reefs and marine national park.",
+    "categories": ["beach", "wildlife", "adventure", "coastal"],
+    "budgetTier": "moderate",
+    "estimatedDailyCostLKR": {
+      "min": 6500,
+      "max": 18000,
+      "note": "Approximate boat transfer, snorkel gear, and DWC marine park fee estimate."
+    },
+    "recommendedDurationHours": 4,
+    "transportAccess": ["public", "tuktuk", "private_van"],
+    "highlights": [
+      "Shallow coral reef snorkeling around Pigeon Island",
+      "Sea turtles and reef sharks in clear dry-season water",
+      "Long sandy beachfront along Nilaveli"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "unavailable",
+      "wheelchairRestroom": "unavailable",
+      "pavedLowGradientPaths": "unavailable",
+      "sensoryQuietZones": "unknown",
+      "accessibleParkingDropoff": "unknown",
+      "tactileOrAudioGuides": "unavailable",
+      "notes": "Real-world record: Pigeon Island requires open-beach boarding onto small fiberglass boats and walking across coral/rocky terrain."
+    },
+    "nearbyServiceIds": ["svc-trinco-transport", "svc-trinco-medical"],
+    "sources": [
+      {
+        "label": "Pigeon Island National Park Reference (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Pigeon_Island_National_Park"
+      },
+      {
+        "label": "Department of Wildlife Conservation Sri Lanka",
+        "url": "https://www.dwc.gov.lk/"
+      }
+    ],
+    "dataVerificationStatus": "partially_verified",
+    "isDemoData": false
+  },
+  {
+    "id": "polonnaruwa-ancient-city",
+    "name": "Ancient City of Polonnaruwa (UNESCO)",
+    "region": "North Central Province",
+    "district": "Polonnaruwa",
+    "coordinates": { "lat": 7.9158, "lng": 81.0006 },
+    "description": "UNESCO World Heritage archaeological park adjacent to Eastern Sri Lanka featuring well-preserved 12th-century stone monuments across a largely flat park layout.",
+    "categories": ["heritage", "history", "culture", "photography"],
+    "budgetTier": "moderate",
+    "estimatedDailyCostLKR": {
+      "min": 6000,
+      "max": 16000,
+      "note": "Approximate Central Cultural Fund entry and local vehicle hire range; verify current ticket tariffs officially."
+    },
+    "recommendedDurationHours": 5,
+    "transportAccess": ["tuktuk", "private_van", "accessible_van"],
+    "highlights": [
+      "Drive-up access near major monuments including Gal Vihara and Royal Palace",
+      "Flatter ground profile compared to stepped rock fortresses like Sigiriya",
+      "Easy road connection to Batticaloa, Pasikudah, and Trincomalee"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "confirmed",
+      "wheelchairRestroom": "confirmed",
+      "pavedLowGradientPaths": "unknown",
+      "sensoryQuietZones": "confirmed",
+      "accessibleParkingDropoff": "confirmed",
+      "tactileOrAudioGuides": "unknown",
+      "notes": "Demo scenario + heritage note: vehicles can drop off close to primary ruins on flat terrain, though packed-earth/grass surfaces still benefit from companion assistance."
+    },
+    "nearbyServiceIds": ["svc-polonnaruwa-van", "svc-pasikudah-van"],
+    "sources": [
+      {
+        "label": "UNESCO World Heritage Centre — Ancient City of Polonnaruwa",
+        "url": "https://whc.unesco.org/en/list/201"
+      }
+    ],
+    "dataVerificationStatus": "simulated_demo",
+    "isDemoData": true
+  },
+  {
+    "id": "ella-nine-arch-town",
+    "name": "Ella Town & Nine Arch Viewpoints",
+    "region": "Uva Province",
+    "district": "Badulla",
+    "coordinates": { "lat": 6.8753, "lng": 81.0383 },
+    "description": "Cool-climate highland town in Uva Province linking the Eastern plains to the hill country, famous for tea slopes and the Nine Arch Bridge.",
+    "categories": ["nature", "photography", "culture", "relaxation"],
+    "budgetTier": "moderate",
+    "estimatedDailyCostLKR": {
+      "min": 2500,
+      "max": 9000,
+      "note": "Approximate town dining and tuk-tuk viewpoint transport range; viewpoints are open public access."
+    },
+    "recommendedDurationHours": 4,
+    "transportAccess": ["public", "tuktuk", "private_van"],
+    "highlights": [
+      "Iconic stone-and-brick Nine Arch railway viaduct",
+      "Cool highland climate overlooking Ella Gap",
+      "Accessible roadside cafes along main Ella town strip"
+    ],
+    "accessibility": {
+      "stepFreeAccess": "unavailable",
+      "wheelchairRestroom": "unknown",
+      "pavedLowGradientPaths": "unavailable",
+      "sensoryQuietZones": "unknown",
+      "accessibleParkingDropoff": "unknown",
+      "tactileOrAudioGuides": "unavailable",
+      "notes": "Real-world record: descending to Nine Arch Bridge involves steep, uneven dirt footpaths and steps; roadside cafés in town vary."
+    },
+    "nearbyServiceIds": ["svc-ella-transport"],
+    "sources": [
+      {
+        "label": "Ella Reference (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Ella,_Sri_Lanka"
+      }
+    ],
+    "dataVerificationStatus": "partially_verified",
+    "isDemoData": false
+  }
+]
