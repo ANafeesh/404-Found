@@ -222,7 +222,7 @@ export function DiscoverPage() {
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="w-4 h-4 text-secondary" strokeWidth={1.75} aria-hidden="true" />
           <h2 className="font-serif text-[19px] font-semibold text-primary">
-            Traveller Filters
+            Filters
           </h2>
         </div>
         <button
@@ -234,13 +234,13 @@ export function DiscoverPage() {
         </button>
       </div>
 
-      {/* Hard Gate Accessibility Requirements */}
+      {/* Accessibility Requirements */}
       <fieldset className="space-y-2">
-        <legend className="text-label-caps uppercase tracking-wider text-primary block">
-          Required Accessibility (Hard Gate)
+        <legend className="text-label-caps uppercase tracking-wider text-primary block font-semibold">
+          Accessibility Needs
         </legend>
         <p className="text-[12px] text-on-surface-variant leading-relaxed">
-          Unavailable features move a site to Incompatible; unknown features move it to Needs Verification.
+          Select any facilities you need. We highlight places that match your needs.
         </p>
         <div className="space-y-1.5 pt-1">
           {ACCESSIBILITY_KEYS.map((key) => {
@@ -298,7 +298,7 @@ export function DiscoverPage() {
       {/* Interests */}
       <fieldset className="space-y-2 pt-4 border-t border-primary/10">
         <legend className="text-label-caps uppercase tracking-wider text-on-surface-variant block mb-1">
-          Interests (35 pts weight)
+          What You Enjoy
         </legend>
         <div className="flex flex-wrap gap-1.5">
           {INTEREST_OPTIONS.map((cat) => {
@@ -327,7 +327,7 @@ export function DiscoverPage() {
       {/* Transport */}
       <fieldset className="space-y-2 pt-4 border-t border-primary/10">
         <legend className="text-label-caps uppercase tracking-wider text-on-surface-variant block mb-1">
-          Transport (20 pts weight)
+          How You Will Travel
         </legend>
         <div className="grid grid-cols-2 gap-1.5">
           {TRANSPORT_MODES.map((mode) => {
@@ -388,14 +388,14 @@ export function DiscoverPage() {
       <section className="w-full bg-ivory border-b border-primary/10 px-margin-mobile md:px-margin py-10">
         <div className="max-w-[1360px] mx-auto space-y-6">
           <div className="max-w-3xl space-y-2.5">
-            <p className="text-label-caps uppercase tracking-widest text-secondary">
-              CompassMatch Destination Screening
+            <p className="text-label-caps uppercase tracking-widest text-secondary font-semibold">
+              Discover Destinations
             </p>
             <h1 className="font-serif text-display-lg-mobile md:text-display-lg text-primary tracking-tight">
-              Explore Sri Lanka, Screened Against Your Needs
+              Explore Places in Sri Lanka
             </h1>
             <p className="text-body-lg text-on-surface-variant leading-relaxed">
-              Every destination is evaluated against your required facilities first, then scored out of 100 across interests, budget, transport, and audit confidence.
+              Find places that match your interests, budget, and accessibility needs with honest information.
             </p>
           </div>
 
@@ -404,7 +404,7 @@ export function DiscoverPage() {
             <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
               <div className="relative flex-1 flex items-center">
                 <label htmlFor="destination-search-input" className="sr-only">
-                  Search destinations by name, district, or keyword
+                  Search places by name, region, or keyword
                 </label>
                 <Search
                   className="w-5 h-5 text-outline absolute left-3.5"
@@ -413,10 +413,11 @@ export function DiscoverPage() {
                 />
                 <input
                   id="destination-search-input"
+                  name="q"
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search Pasikudah, Batticaloa, Polonnaruwa, Ella, lagoon, wildlife…"
+                  placeholder="Search places... e.g. Pasikudah, Polonnaruwa, Ella, beach, temple"
                   className="w-full pl-11 pr-9 h-12 rounded-md bg-ivory border border-primary/15 text-primary placeholder:text-outline text-body-md focus:border-lagoon"
                 />
                 {searchQuery && (
@@ -435,16 +436,16 @@ export function DiscoverPage() {
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(true)}
-                  className="lg:hidden h-12 px-4 rounded-md bg-surface-container text-primary border border-primary/15 text-label-lg inline-flex items-center gap-2"
+                  className="lg:hidden h-12 px-4 rounded-md bg-surface-container text-primary border border-primary/15 text-label-lg inline-flex items-center gap-2 font-semibold"
                 >
                   <Filter className="w-4 h-4" aria-hidden="true" />
                   <span>Filters ({activeFilterCount})</span>
                 </button>
                 <Link
                   to="/planner"
-                  className="h-12 px-5 rounded-md bg-primary-container text-on-primary text-label-lg inline-flex items-center justify-center gap-2 hover:bg-primary transition-colors"
+                  className="h-12 px-5 rounded-md bg-primary-container text-on-primary text-label-lg inline-flex items-center justify-center gap-2 hover:bg-primary transition-colors font-semibold"
                 >
-                  <span>Build Itinerary</span>
+                  <span>Plan My Trip</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -453,7 +454,7 @@ export function DiscoverPage() {
             {/* Quick Requirement Toggles */}
             <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
               <span className="text-label-caps uppercase tracking-wider text-on-surface-variant shrink-0 mr-1">
-                Hard Gates:
+                Accessibility:
               </span>
               {[
                 { key: "stepFreeAccess", label: "Step-Free Entry" },
@@ -506,9 +507,9 @@ export function DiscoverPage() {
             <button
               type="button"
               onClick={() => navigate("/planner")}
-              className="h-10 px-5 rounded-md bg-terracotta text-white text-label-md hover:bg-terracotta-dark transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
+              className="h-10 px-5 rounded-md bg-terracotta text-white text-label-md hover:bg-terracotta-dark transition-colors inline-flex items-center justify-center gap-1.5 shrink-0 font-semibold"
             >
-              <span>Generate Itinerary With Shortlist</span>
+              <span>Plan Trip With Selected Places</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -519,15 +520,15 @@ export function DiscoverPage() {
       <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
           {/* Desktop Left Filter Sidebar */}
-          <aside className="hidden lg:block lg:col-span-3 sticky top-24 bg-surface-container-lowest p-5 rounded-xl border border-primary/12">
+          <aside className="hidden lg:block lg:col-span-3 sticky top-24 bg-surface-container-lowest p-5 rounded-xl border border-primary/12 max-h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar">
             {renderFilterControls()}
           </aside>
 
           {/* Right Workspace */}
           <div className="col-span-1 lg:col-span-9 space-y-6">
-            {/* Interactive 3-Group CompassMatch Summary & Anchor Bar */}
+            {/* Interactive 3-Group Suitability Summary Bar */}
             <nav
-              aria-label="CompassMatch suitability tiers"
+              aria-label="Places suitability groups"
               aria-live="polite"
               className="grid grid-cols-1 sm:grid-cols-3 gap-3"
             >
@@ -535,11 +536,11 @@ export function DiscoverPage() {
                 href="#group-recommended"
                 className="p-3.5 rounded-lg bg-surface-container-lowest border border-primary/12 border-l-4 border-l-[#1F6F50] hover:bg-ivory transition-colors flex items-center justify-between gap-3"
               >
-                <span className="inline-flex items-center gap-2 text-label-lg text-[#14533B]">
+                <span className="inline-flex items-center gap-2 text-label-lg text-[#047857]">
                   <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Recommended</span>
+                  <span>Places That Suit You</span>
                 </span>
-                <span className="font-serif text-headline-sm text-primary tabular-nums">
+                <span className="font-serif text-headline-sm text-primary tabular-nums font-semibold">
                   {grouped.compatible.length}
                 </span>
               </a>
@@ -550,9 +551,9 @@ export function DiscoverPage() {
               >
                 <span className="inline-flex items-center gap-2 text-label-lg text-[#7A4406]">
                   <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Needs Verification</span>
+                  <span>Check Before Visiting</span>
                 </span>
-                <span className="font-serif text-headline-sm text-primary tabular-nums">
+                <span className="font-serif text-headline-sm text-primary tabular-nums font-semibold">
                   {grouped.needsVerification.length}
                 </span>
               </a>
@@ -563,9 +564,9 @@ export function DiscoverPage() {
               >
                 <span className="inline-flex items-center gap-2 text-label-lg text-[#8C1818]">
                   <Ban className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Incompatible</span>
+                  <span>May Not Suit Needs</span>
                 </span>
-                <span className="font-serif text-headline-sm text-primary tabular-nums">
+                <span className="font-serif text-headline-sm text-primary tabular-nums font-semibold">
                   {grouped.incompatible.length}
                 </span>
               </a>
@@ -620,11 +621,11 @@ export function DiscoverPage() {
                   <>
                     <MatchGroupSection
                       id="group-recommended"
-                      title="Recommended Matches"
-                      subtitle="Every required accessibility facility you selected is confirmed on record."
+                      title="Places That Suit You"
+                      subtitle="Every accessibility facility you selected is confirmed available at these places."
                       count={grouped.compatible.length}
                       tone="verified"
-                      emptyText="Zero destinations have every selected requirement confirmed. Relax one requirement or review Needs Verification below."
+                      emptyText="No destinations currently have every selected facility confirmed. You can uncheck one requirement or review the places below."
                       items={grouped.compatible}
                       requiredAccessibility={requiredAccessibility}
                       selectedPinId={selectedPinId}
@@ -635,11 +636,11 @@ export function DiscoverPage() {
 
                     <MatchGroupSection
                       id="group-needs-verification"
-                      title="Needs Verification"
-                      subtitle="No confirmed barriers, but at least one required facility is marked unknown and must be verified locally before arrival."
+                      title="Check Before Visiting"
+                      subtitle="These places may suit you, but some accessibility details have not yet been confirmed."
                       count={grouped.needsVerification.length}
                       tone="caution"
-                      emptyText="No destinations fall under Needs Verification for your current filter set."
+                      emptyText="No destinations currently need additional verification for your filters."
                       items={grouped.needsVerification}
                       requiredAccessibility={requiredAccessibility}
                       selectedPinId={selectedPinId}
@@ -650,11 +651,11 @@ export function DiscoverPage() {
 
                     <MatchGroupSection
                       id="group-incompatible"
-                      title="Incompatible"
-                      subtitle="Excluded because one or more required facilities are confirmed unavailable. Scenic or budget scores never override accessibility safety."
+                      title="May Not Suit Your Needs"
+                      subtitle="These places may be difficult to visit because one or more required accessibility facilities are not available."
                       count={grouped.incompatible.length}
                       tone="error"
-                      emptyText="No destinations are blocked by your current accessibility gates."
+                      emptyText="No destinations are marked incompatible for your current choices."
                       items={grouped.incompatible}
                       requiredAccessibility={requiredAccessibility}
                       selectedPinId={selectedPinId}
@@ -681,7 +682,7 @@ export function DiscoverPage() {
                   </h3>
                   <p className="text-body-sm text-on-surface-variant leading-relaxed">
                     Your active preferences ({requiredAccessibility.length}{" "}
-                    {requiredAccessibility.length === 1 ? "hard gate" : "hard gates"},{" "}
+                    {requiredAccessibility.length === 1 ? "accessibility requirement" : "accessibility requirements"},{" "}
                     {budgetTier} budget) carry directly into the Trip Planner.
                   </p>
                   <Link
@@ -707,7 +708,7 @@ export function DiscoverPage() {
           aria-label="CompassMatch Filters"
         >
           <div
-            className="fixed inset-0 bg-[#163C3A]/45 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
             onClick={() => setMobileFilterOpen(false)}
           />
           <div className="relative z-10 w-full max-w-sm bg-surface-container-lowest h-full overflow-y-auto p-6 shadow-editorial-lg">
@@ -755,7 +756,7 @@ function MatchGroupSection({
   const toneMeta = {
     verified: {
       icon: ShieldCheck,
-      accent: "text-[#14533B]",
+      accent: "text-[#047857]",
       rule: "border-[#1F6F50]/35",
     },
     caution: {
@@ -867,7 +868,7 @@ function MatchDestinationCard({
           loading={eagerImage ? "eager" : "lazy"}
           className={cn(item.matchCategory === "incompatible" && "saturate-[0.65]")}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-primary/75 via-primary/15 to-transparent" />
+        <div className="absolute inset-0 bg-black/40" />
 
         <div className="absolute top-3 left-3">
           <MatchCategoryBadge category={item.matchCategory} score={item.score} />
@@ -916,11 +917,11 @@ function MatchDestinationCard({
           </p>
         </div>
 
-        {/* 100-Point CompassMatch Meter */}
+        {/* Match Score Meter */}
         <div className="space-y-2 pt-3 border-t border-primary/10">
           <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant tabular-nums">
-            <span>CompassMatch Suitability Breakdown</span>
-            <span className="text-primary font-bold">{item.score} / 100 pts</span>
+            <span>Match Score</span>
+            <span className="text-primary font-bold">{item.score}% Match</span>
           </div>
           <div
             className="h-2 w-full rounded-full bg-surface-container overflow-hidden flex gap-0.5"
@@ -957,7 +958,7 @@ function MatchDestinationCard({
               <dd className="inline font-semibold text-primary">{bd.transportPoints ?? 0}/20</dd>
             </div>
             <div className="flex justify-between sm:block">
-              <dt className="inline">Access Trust </dt>
+              <dt className="inline">Accessibility </dt>
               <dd className="inline font-semibold text-primary">
                 {bd.accessibilityConfidencePoints ?? 0}/20
               </dd>
@@ -965,12 +966,12 @@ function MatchDestinationCard({
           </dl>
         </div>
 
-        {/* 1. WHY INCOMPATIBLE (Hard Gate Blockers) */}
+        {/* 1. WHY INCOMPATIBLE */}
         {item.blockingReasons?.length > 0 && (
           <div className="rounded-md bg-[#FDECE9] border-l-4 border-l-error border border-error/25 p-3.5 space-y-1.5">
-            <p className="text-label-caps uppercase tracking-wider text-[#8C1818] flex items-center gap-1.5">
+            <p className="text-label-caps uppercase tracking-wider text-[#8C1818] flex items-center gap-1.5 font-semibold">
               <Ban className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Why Incompatible — Excluded From Trips</span>
+              <span>May Not Suit Your Needs</span>
             </p>
             <ul className="space-y-1 text-body-sm text-[#8C1818]">
               {item.blockingReasons.map((reason, idx) => (
@@ -984,13 +985,13 @@ function MatchDestinationCard({
         <div className="space-y-2">
           {satisfiedRequired.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#14533B] mr-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] mr-1">
                 Satisfied:
               </span>
               {satisfiedRequired.map((k) => (
                 <span
                   key={k}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E8F4EE] text-[#14533B] border border-[#1F6F50]/25 text-[12px] font-semibold"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#ECFDF5] text-[#047857] border border-[#10B981]/25 text-[12px] font-semibold"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{ACCESSIBILITY_META[k]?.shortLabel || k}</span>
@@ -1023,9 +1024,9 @@ function MatchDestinationCard({
           >
             {unknownRequired.length > 0 && (
               <div>
-                <p className="text-label-caps uppercase tracking-wider text-[#7A4406] flex items-center gap-1.5 mb-1">
+                <p className="text-label-caps uppercase tracking-wider text-[#7A4406] flex items-center gap-1.5 mb-1 font-semibold">
                   <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Required Facility Unknown — Confirm Locally</span>
+                  <span>Please Check Before Visiting</span>
                 </p>
                 <p className="text-body-sm text-[#7A4406] font-medium">
                   {unknownRequired
@@ -1037,7 +1038,7 @@ function MatchDestinationCard({
 
             {otherUnknown.length > 0 && (
               <p className="text-[12px] text-on-surface-variant">
-                <strong className="text-on-surface">Also unverified on record:</strong>{" "}
+                <strong className="text-on-surface">Not yet confirmed:</strong>{" "}
                 {otherUnknown
                   .map((k) => ACCESSIBILITY_META[k]?.shortLabel || k)
                   .join(", ")}
@@ -1058,9 +1059,9 @@ function MatchDestinationCard({
           <Link
             to={`/destinations/${item.destinationId}`}
             onClick={(e) => e.stopPropagation()}
-            className="h-10 px-4 rounded-md bg-ivory hover:bg-surface-container text-primary border border-primary/15 text-label-lg transition-colors inline-flex items-center gap-1.5"
+            className="h-10 px-4 rounded-md bg-ivory hover:bg-surface-container text-primary border border-primary/15 text-label-lg transition-colors inline-flex items-center gap-1.5 font-semibold"
           >
-            <span>Full Audit Dossier</span>
+            <span>View Details</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
 
@@ -1072,7 +1073,7 @@ function MatchDestinationCard({
               onToggleSelect();
             }}
             className={cn(
-              "h-10 px-4 rounded-md text-label-lg transition-colors inline-flex items-center gap-1.5",
+              "h-10 px-4 rounded-md text-label-lg transition-colors inline-flex items-center gap-1.5 font-semibold",
               item.matchCategory === "incompatible"
                 ? "bg-surface-container text-on-surface-variant cursor-not-allowed"
                 : isSelected
@@ -1083,7 +1084,7 @@ function MatchDestinationCard({
             {isSelected ? (
               <>
                 <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
-                <span>Shortlisted</span>
+                <span>Added to Trip</span>
               </>
             ) : (
               <>
@@ -1092,8 +1093,8 @@ function MatchDestinationCard({
                 )}
                 <span>
                   {item.matchCategory === "incompatible"
-                    ? "Excluded by Access Gate"
-                    : "Shortlist for Trip"}
+                    ? "May Not Suit Needs"
+                    : "Add to Trip"}
                 </span>
               </>
             )}

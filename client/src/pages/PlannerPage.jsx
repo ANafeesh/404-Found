@@ -224,14 +224,14 @@ export function PlannerPage() {
       <section className="w-full bg-ivory border-b border-primary/10 px-margin-mobile md:px-margin py-10">
         <div className="max-w-[1360px] mx-auto">
           <div className="max-w-3xl space-y-2.5">
-            <p className="text-label-caps uppercase tracking-widest text-secondary">
-              CompassMatch + Gemini Itinerary Studio
+            <p className="text-label-caps uppercase tracking-widest text-secondary font-semibold">
+              Trip Planner
             </p>
             <h1 className="font-serif text-display-lg-mobile md:text-display-lg text-primary tracking-tight">
-              Design Your Tailored Ceylon Journey
+              Plan Your Sri Lanka Trip
             </h1>
             <p className="text-body-lg text-on-surface-variant leading-relaxed">
-              Set your travel span, required accessibility gates, transit mode, and daily budget. CompassMatch screens candidate stops first so neither AI nor rule-based planning can include an incompatible site.
+              Answer a few simple questions to get a personalized day-by-day travel plan that suits your pace, budget, and accessibility needs.
             </p>
           </div>
         </div>
@@ -246,8 +246,8 @@ export function PlannerPage() {
             {selectedDestinationIds.length > 0 && (
               <div className="bg-surface-container-lowest rounded-xl p-5 border border-secondary/35 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-label-caps uppercase text-secondary tracking-wider">
-                    Shortlisted Stops ({selectedDestinationIds.length})
+                  <span className="text-label-caps uppercase text-secondary tracking-wider font-semibold">
+                    Places Added to Your Trip ({selectedDestinationIds.length})
                   </span>
                   <button
                     type="button"
@@ -267,7 +267,7 @@ export function PlannerPage() {
                       <button
                         type="button"
                         onClick={() => toggleSelectedDestination(destId)}
-                        aria-label={`Remove ${formatDestinationName(destId)} from shortlist`}
+                        aria-label={`Remove ${formatDestinationName(destId)}`}
                         className="hover:text-secondary-fixed p-0.5"
                       >
                         <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -282,14 +282,14 @@ export function PlannerPage() {
             <fieldset className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-5">
                 <div>
-                  <legend className="text-label-caps text-secondary uppercase tracking-widest">
-                    01 · Region Focus
+                  <legend className="text-label-caps text-secondary uppercase tracking-widest font-semibold">
+                    Step 01
                   </legend>
                   <h2 className="font-serif text-headline-lg-mobile text-primary mt-1">
-                    Destination Region &amp; Corridor
+                    Where would you like to go?
                   </h2>
                   <p className="text-body-sm text-on-surface-variant mt-1">
-                    Anchor your trip in one province or keep all Sri Lankan regions open.
+                    Pick a specific region or leave all regions open for island-wide suggestions.
                   </p>
                 </div>
 
@@ -298,7 +298,7 @@ export function PlannerPage() {
                   onClick={() => setPreferredRegion("")}
                   aria-pressed={preferredRegion === ""}
                   className={cn(
-                    "h-10 px-4 rounded-md text-label-md border transition-colors shrink-0",
+                    "h-10 px-4 rounded-md text-label-md border transition-colors shrink-0 font-semibold",
                     preferredRegion === ""
                       ? "bg-primary-container text-on-primary border-primary-container"
                       : "bg-ivory text-on-surface-variant border-primary/15 hover:bg-surface-container"
@@ -381,19 +381,19 @@ export function PlannerPage() {
             {/* SECTION 02: Duration & Trip Title */}
             <fieldset className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12 space-y-5">
               <div>
-                <legend className="text-label-caps text-secondary uppercase tracking-widest">
-                  02 · Duration &amp; Title
+                <legend className="text-label-caps text-secondary uppercase tracking-widest font-semibold">
+                  Step 02
                 </legend>
                 <h2 className="font-serif text-headline-lg-mobile text-primary mt-1">
-                  Travel Duration &amp; Pacing
+                  How many days are you travelling?
                 </h2>
                 <p className="text-body-sm text-on-surface-variant mt-1">
-                  Select 1 to 7 days, paced deliberately to avoid transit fatigue.
+                  Choose from 1 to 7 days for a relaxed and comfortable pace.
                 </p>
               </div>
 
               <div>
-                <span className="text-label-caps uppercase text-on-surface-variant block mb-2">
+                <span className="text-label-caps uppercase text-on-surface-variant block mb-2 font-semibold">
                   Trip Length
                 </span>
                 <div
@@ -410,7 +410,7 @@ export function PlannerPage() {
                         onClick={() => setDays(d)}
                         aria-pressed={active}
                         className={cn(
-                          "h-11 min-w-[74px] px-4 rounded-md text-label-lg border transition-colors tabular-nums",
+                          "h-11 min-w-[74px] px-4 rounded-md text-label-lg border transition-colors tabular-nums font-semibold",
                           active
                             ? "bg-primary-container text-on-primary border-primary-container"
                             : "bg-ivory text-on-surface border-primary/15 hover:bg-surface-container"
@@ -426,32 +426,33 @@ export function PlannerPage() {
               <div>
                 <label
                   htmlFor="custom-trip-title"
-                  className="text-label-caps uppercase text-primary block mb-1.5"
+                  className="text-label-caps uppercase text-primary block mb-1.5 font-semibold"
                 >
-                  Custom Itinerary Title (Optional)
+                  Give your trip a name (Optional)
                 </label>
                 <input
                   id="custom-trip-title"
+                  name="tripTitle"
                   type="text"
                   maxLength={120}
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
-                  placeholder="e.g. Accessible East Coast & Polonnaruwa Loop"
+                  placeholder="e.g. Family Sri Lanka Holiday"
                   className="w-full h-11 px-4 rounded-md bg-ivory border border-primary/20 text-body-md text-primary placeholder:text-outline focus:border-lagoon"
                 />
               </div>
             </fieldset>
 
-            {/* SECTION 03: Critical Accessibility Requirements */}
+            {/* SECTION 03: Accessibility Requirements */}
             <fieldset className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12">
-              <legend className="text-label-caps text-secondary uppercase tracking-widest">
-                03 · Hard Accessibility Gate
+              <legend className="text-label-caps text-secondary uppercase tracking-widest font-semibold">
+                Step 03
               </legend>
               <h2 className="font-serif text-headline-lg-mobile text-primary mt-1 mb-1.5">
-                Required Mobility &amp; Sensory Facilities
+                Do you have any accessibility needs?
               </h2>
               <p className="text-body-sm text-on-surface-variant mb-5 leading-relaxed">
-                Check only non-negotiable requirements. Sites where a checked requirement is <strong>unavailable</strong> or <strong>unknown</strong> are excluded from automatic scheduling.
+                Check any facilities you need. We only include places where these facilities are confirmed available.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -490,14 +491,14 @@ export function PlannerPage() {
 
             {/* SECTION 04: Interests */}
             <fieldset className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12">
-              <legend className="text-label-caps text-secondary uppercase tracking-widest">
-                04 · Interests
+              <legend className="text-label-caps text-secondary uppercase tracking-widest font-semibold">
+                Step 04
               </legend>
               <h2 className="font-serif text-headline-lg-mobile text-primary mt-1 mb-1.5">
-                Cultural &amp; Landscape Themes
+                What do you enjoy?
               </h2>
               <p className="text-body-sm text-on-surface-variant mb-5">
-                Select the experiences you want weighted highest among compatible stops.
+                Select the activities and sights you want included in your trip.
               </p>
 
               <div className="flex flex-wrap gap-2">
@@ -510,7 +511,7 @@ export function PlannerPage() {
                       onClick={() => toggleInterest(opt.value)}
                       aria-pressed={active}
                       className={cn(
-                        "h-10 px-4 rounded-md text-label-lg inline-flex items-center gap-1.5 transition-colors border",
+                        "h-10 px-4 rounded-md text-label-lg inline-flex items-center gap-1.5 transition-colors border font-semibold",
                         active
                           ? "bg-primary-container text-on-primary border-primary-container"
                           : "bg-ivory text-on-surface border-primary/15 hover:bg-surface-container"
@@ -528,14 +529,14 @@ export function PlannerPage() {
 
             {/* SECTION 05: Transportation */}
             <fieldset className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12">
-              <legend className="text-label-caps text-secondary uppercase tracking-widest">
-                05 · Transit Mode
+              <legend className="text-label-caps text-secondary uppercase tracking-widest font-semibold">
+                Step 05
               </legend>
               <h2 className="font-serif text-headline-lg-mobile text-primary mt-1 mb-1.5">
-                Preferred Transportation
+                How will you travel?
               </h2>
               <p className="text-body-sm text-on-surface-variant mb-5">
-                Select how you prefer to move between stops across Sri Lanka.
+                Select your preferred way of getting around Sri Lanka.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -555,7 +556,7 @@ export function PlannerPage() {
                       )}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-label-caps uppercase text-secondary">
+                        <span className="text-label-caps uppercase text-secondary font-semibold">
                           {mode.label}
                         </span>
                         {active ? (
@@ -578,16 +579,16 @@ export function PlannerPage() {
               </div>
             </fieldset>
 
-            {/* SECTION 06: Budget Tier (inline badge row — zero overlap) */}
+            {/* SECTION 06: Budget Tier */}
             <fieldset className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12">
-              <legend className="text-label-caps text-secondary uppercase tracking-widest">
-                06 · Daily Budget
+              <legend className="text-label-caps text-secondary uppercase tracking-widest font-semibold">
+                Step 06
               </legend>
               <h2 className="font-serif text-headline-lg-mobile text-primary mt-1 mb-1.5">
-                Approximate Daily Budget Tier
+                What is your budget?
               </h2>
               <p className="text-body-sm text-on-surface-variant mb-5">
-                Local LKR per-day estimates guide destination and transfer pairing.
+                Select an approximate daily budget range for your travel party.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
@@ -668,7 +669,7 @@ export function PlannerPage() {
               </div>
             </fieldset>
 
-            {/* Save & Engine Options */}
+            {/* Save & Planning Options */}
             <div className="bg-surface-container-lowest rounded-xl p-5 border border-primary/12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <label className="flex items-center gap-3 cursor-pointer text-body-sm text-on-surface">
                 <input
@@ -678,7 +679,7 @@ export function PlannerPage() {
                   className="w-4 h-4 rounded accent-primary"
                 />
                 <span>
-                  <strong>Save itinerary automatically</strong> (required for Smart Trip Rescue)
+                  <strong>Save my trip plan automatically</strong>
                 </span>
               </label>
 
@@ -689,7 +690,7 @@ export function PlannerPage() {
                   onChange={(e) => setPreferFallback(e.target.checked)}
                   className="w-4 h-4 rounded accent-primary"
                 />
-                <span>Force rule-based engine (skip Gemini)</span>
+                <span>Use standard trip plan</span>
               </label>
             </div>
 
@@ -701,7 +702,7 @@ export function PlannerPage() {
               >
                 <div className="flex items-center gap-2 font-semibold text-label-lg">
                   <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Cannot Generate Itinerary With Current Constraints</span>
+                  <span>Cannot Create Trip Plan</span>
                 </div>
                 <p className="text-body-sm">{validationError || submitError}</p>
               </div>
@@ -712,16 +713,16 @@ export function PlannerPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-14 rounded-lg bg-primary text-on-primary hover:bg-primary-container disabled:opacity-70 font-serif text-headline-sm flex items-center justify-center gap-3 transition-colors"
+                className="w-full h-14 rounded-lg bg-primary text-on-primary hover:bg-primary-container disabled:opacity-70 font-serif text-headline-sm flex items-center justify-center gap-3 transition-colors font-semibold"
               >
                 {submitting ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin text-secondary-fixed" aria-hidden="true" />
-                    <span>Composing Verified Sri Lanka Itinerary…</span>
+                    <span>Creating your personalized trip plan…</span>
                   </>
                 ) : (
                   <>
-                    <span>Generate My Trip with CompassMatch</span>
+                    <span>Plan My Trip</span>
                     <ArrowRight className="w-5 h-5 text-secondary-fixed" aria-hidden="true" />
                   </>
                 )}
@@ -730,13 +731,13 @@ export function PlannerPage() {
               <p className="flex items-center justify-center gap-1.5 text-center text-on-surface-variant text-[13px]">
                 <ShieldCheck className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
                 <span>
-                  Confirmed facilities, unknown attributes, and demo records are labeled on every stop.
+                  All places are checked against your accessibility needs before they are added to your plan.
                 </span>
               </p>
             </div>
           </form>
 
-          {/* RIGHT 4 COLS: Sticky Live Match Vector + Saved Trips */}
+          {/* RIGHT 4 COLS: Sticky Summary */}
           <aside className="lg:col-span-4 sticky top-24 space-y-5">
             <div
               aria-live="polite"
@@ -744,11 +745,11 @@ export function PlannerPage() {
             >
               <div className="flex items-center justify-between pb-3 border-b border-primary/10">
                 <div>
-                  <span className="text-label-caps text-secondary uppercase tracking-widest">
-                    Real-Time Screening
+                  <span className="text-label-caps text-secondary uppercase tracking-widest font-semibold">
+                    Live Summary
                   </span>
                   <h2 className="font-serif text-headline-sm text-primary">
-                    Live Match Vector
+                    Places That Suit You
                   </h2>
                 </div>
                 <RefreshCw
@@ -763,39 +764,38 @@ export function PlannerPage() {
 
               <div className="flex items-baseline gap-2.5 tabular-nums">
                 <div className="text-4xl font-serif font-bold text-primary">
-                  {topScore}
-                  <span className="text-secondary text-xl">/100</span>
+                  {topScore}%
                 </div>
-                <div className="text-body-sm text-on-surface-variant">
+                <div className="text-body-sm text-on-surface-variant font-medium">
                   {compatibleList.length > 0
-                    ? "Top candidate average"
-                    : "No confirmed candidates"}
+                    ? "Average match for top places"
+                    : "No places match all needs"}
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center tabular-nums">
-                <div className="p-2.5 rounded-md bg-[#E8F4EE] border border-[#1F6F50]/25">
-                  <span className="text-headline-sm font-serif text-[#14533B] block">
+                <div className="p-2.5 rounded-md bg-[#ECFDF5] border border-[#10B981]/25">
+                  <span className="text-headline-sm font-serif text-[#047857] block font-semibold">
                     {liveMatch?.summary?.compatibleCount ?? "—"}
                   </span>
-                  <span className="text-[11px] font-semibold text-[#14533B]">
-                    Recommended
+                  <span className="text-[11px] font-semibold text-[#047857]">
+                    Suits You
                   </span>
                 </div>
                 <div className="p-2.5 rounded-md bg-[#FDF5EB] border border-[#B86B14]/25">
-                  <span className="text-headline-sm font-serif text-[#7A4406] block">
+                  <span className="text-headline-sm font-serif text-[#7A4406] block font-semibold">
                     {liveMatch?.summary?.needsVerificationCount ?? "—"}
                   </span>
                   <span className="text-[11px] font-semibold text-[#7A4406]">
-                    Verify
+                    Check First
                   </span>
                 </div>
                 <div className="p-2.5 rounded-md bg-[#FDECE9] border border-error/25">
-                  <span className="text-headline-sm font-serif text-[#8C1818] block">
+                  <span className="text-headline-sm font-serif text-[#8C1818] block font-semibold">
                     {liveMatch?.summary?.incompatibleCount ?? "—"}
                   </span>
                   <span className="text-[11px] font-semibold text-[#8C1818]">
-                    Blocked
+                    Not Suitable
                   </span>
                 </div>
               </div>
@@ -806,7 +806,7 @@ export function PlannerPage() {
                 </span>
                 {compatibleList.length === 0 ? (
                   <div className="p-3.5 rounded-md bg-[#FDF5EB] border border-[#B86B14]/30 text-body-sm text-[#7A4406]">
-                    Zero sites have every checked requirement confirmed. Uncheck one hard gate (e.g. Tactile / Audio Guides) to unlock stops.
+                    Zero places have every checked requirement confirmed. Uncheck one accessibility need (e.g. Tactile / Audio Guides) to unlock places.
                   </div>
                 ) : (
                   compatibleList.slice(0, 3).map((item, idx) => (
@@ -858,7 +858,7 @@ export function PlannerPage() {
                 </div>
                 <div>
                   <dt className="text-label-caps text-on-surface-variant uppercase">
-                    Hard Gates
+                    Accessibility Needs
                   </dt>
                   <dd className="text-numerical-data text-secondary tabular-nums">
                     {requiredAccessibility.length} active

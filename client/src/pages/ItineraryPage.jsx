@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  Wallet,
   XCircle,
   Zap,
 } from "lucide-react";
@@ -51,6 +52,94 @@ const SLOT_LABELS = {
   evening: "Evening",
 };
 
+function computeBudgetBreakdown(itinerary, destinationsMap = {}) {
+  const daysCount = itinerary?.days?.length || 1;
+  const profile = itinerary?.profileSnapshot || {};
+  const budgetTier = profile.budgetTier || "moderate";
+  const preferredTransport = profile.preferredTransport || "public";
+
+  // Daily target based on tier
+  const tierTargets = {
+    budget: { label: "Economy Tier Target", daily: 4500 },
+    moderate: { label: "Moderate Tier Target", daily: 12000 },
+    flexible: { label: "Flexible Tier Target", daily: 25000 },
+  };
+  const targetConfig = tierTargets[budgetTier] || tierTargets.moderate;
+  const userTargetTotal = targetConfig.daily * daysCount;
+
+  // Activities & Sightseeing
+  let activityMin = 0;
+  let activityMax = 0;
+  let knownStopsCount = 0;
+  let totalStopsCount = 0;
+
+  (itinerary?.days || []).forEach((day) => {
+    (day.stops || []).forEach((stop) => {
+      totalStopsCount++;
+      const dest = destinationsMap[stop.destinationId];
+      if (dest?.estimatedDailyCostLKR) {
+        activityMin += dest.estimatedDailyCostLKR.min || 0;
+        activityMax += dest.estimatedDailyCostLKR.max || 0;
+        knownStopsCount++;
+      } else {
+        activityMin += 1000;
+        activityMax += 3000;
+      }
+    });
+  });
+
+  // Transportation
+  const transportDailyRates = {
+    public: { min: 800, max: 2000, label: "Public Transit" },
+    tuktuk: { min: 2000, max: 4000, label: "Tuk-Tuk & Local Hires" },
+    private_van: { min: 12000, max: 18000, label: "Private Van Hire" },
+    accessible_van: { min: 14000, max: 22000, label: "Accessible Ramp Van" },
+    train: { min: 1000, max: 2500, label: "Coastal / Scenic Train" },
+  };
+  const transportRate = transportDailyRates[preferredTransport] || {
+    min: 1500,
+    max: 4000,
+    label: "Local Transport",
+  };
+  const transportMin = transportRate.min * daysCount;
+  const transportMax = transportRate.max * daysCount;
+
+  // Food & Refreshments
+  const foodDailyRates = {
+    budget: { min: 1500, max: 3000 },
+    moderate: { min: 3500, max: 6000 },
+    flexible: { min: 7000, max: 12000 },
+  };
+  const foodRate = foodDailyRates[budgetTier] || foodDailyRates.moderate;
+  const foodMin = foodRate.min * daysCount;
+  const foodMax = foodRate.max * daysCount;
+
+  // Total
+  const totalMin = activityMin + transportMin + foodMin;
+  const totalMax = activityMax + transportMax + foodMax;
+  const isWithinBudget = totalMin <= userTargetTotal;
+  const bufferLKR = userTargetTotal - totalMin;
+
+  return {
+    daysCount,
+    budgetTier,
+    targetLabel: targetConfig.label,
+    userTargetTotal,
+    activityMin,
+    activityMax,
+    transportMin,
+    transportMax,
+    transportLabel: transportRate.label,
+    foodMin,
+    foodMax,
+    totalMin,
+    totalMax,
+    isWithinBudget,
+    bufferLKR,
+    isPartial: knownStopsCount < totalStopsCount,
+  };
+}
+
 export function ItineraryPage() {
   const { id } = useParams();
   const location = useLocation();
@@ -76,6 +165,7 @@ export function ItineraryPage() {
   const [justRescued, setJustRescued] = useState(false);
   const [allServices, setAllServices] = useState([]);
   const [destinationNames, setDestinationNames] = useState({});
+  const [destinationsMap, setDestinationsMap] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -128,10 +218,13 @@ export function ItineraryPage() {
         }
         if (destRes.status === "fulfilled") {
           const map = {};
+          const fullMap = {};
           (destRes.value.destinations || []).forEach((d) => {
             map[d.id] = d.name;
+            fullMap[d.id] = d;
           });
           setDestinationNames(map);
+          setDestinationsMap(fullMap);
         }
       }
     );
@@ -291,8 +384,27 @@ export function ItineraryPage() {
     ? splitRescueWhyChanged(activeRescue.whyChanged)
     : { summary: "", auditNote: "" };
 
+  const budgetBreakdown = useMemo(
+    () => computeBudgetBreakdown(itinerary, destinationsMap),
+    [itinerary, destinationsMap]
+  );
+
   return (
     <div className="flex flex-col w-full">
+      {/* Printable Header - Visible only when printing */}
+      <div className="hidden print:block px-6 py-4 border-b border-primary/20 bg-white">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-serif text-2xl font-bold text-primary">CeylonCompass</h1>
+            <p className="text-sm text-on-surface-variant">Sri Lanka Accessible Tourism Travel Plan</p>
+          </div>
+          <div className="text-right text-xs text-on-surface-variant">
+            <p>Generated: {new Date().toLocaleDateString()}</p>
+            <p>Emergency Ambulance: 1990 | Tourist Police: 1912</p>
+          </div>
+        </div>
+      </div>
+
       {/* Editorial Itinerary Masthead */}
       <section className="w-full bg-ivory px-margin-mobile md:px-margin py-10 lg:py-12 border-b border-primary/10">
         <div className="max-w-[1360px] mx-auto space-y-6">
@@ -321,7 +433,7 @@ export function ItineraryPage() {
             </div>
 
             {isSaved && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#E8F4EE] text-[#14533B] border border-[#1F6F50]/25 text-label-caps uppercase">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#ECFDF5] text-[#047857] border border-[#10B981]/25 text-label-caps uppercase">
                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                 Saved Itinerary
               </span>
@@ -348,7 +460,7 @@ export function ItineraryPage() {
                 className={cn(
                   "inline-flex items-center justify-center gap-2 h-11 px-4 rounded-md border text-label-lg transition-colors",
                   isSaved
-                    ? "bg-[#E8F4EE] text-[#14533B] border-[#1F6F50]/30"
+                    ? "bg-[#ECFDF5] text-[#047857] border-[#10B981]/30"
                     : "bg-surface-container-lowest text-primary border-primary/20 hover:bg-surface-container"
                 )}
               >
@@ -377,7 +489,7 @@ export function ItineraryPage() {
                 className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-md bg-surface-container-lowest text-primary border border-primary/20 hover:bg-surface-container transition-colors text-label-lg"
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
-                <span>Print</span>
+                <span>Print Trip</span>
               </button>
 
               {isSaved &&
@@ -413,46 +525,40 @@ export function ItineraryPage() {
               <button
                 type="button"
                 onClick={() => setRescueOpen(true)}
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md bg-terracotta text-white text-label-lg hover:bg-terracotta-dark transition-colors"
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md bg-terracotta text-white text-label-lg hover:bg-terracotta-dark transition-colors font-semibold"
               >
                 <Zap className="w-4 h-4" aria-hidden="true" />
-                <span>Smart Trip Rescue</span>
+                <span>Adjust My Trip</span>
               </button>
             </div>
           </div>
 
-          {/* Explicit Generation Engine Provenance Strip (AI vs Rule-Based Fallback) */}
+          {/* Simple Friendly Plan Mode Banner */}
           {itinerary.mode === "ai" ? (
             <div className="p-4 rounded-lg bg-[#E3F5F2]/80 border border-secondary/25 flex items-start gap-3">
               <Sparkles className="w-5 h-5 text-[#0B534F] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="text-body-sm text-on-surface">
-                <strong className="text-[#0B534F]">
-                  Composed with Google Gemini
-                  {itinerary.modelUsed ? ` (${itinerary.modelUsed})` : ""} · Grounded by CompassMatch:
-                </strong>{" "}
-                Every destination was pre-screened by CompassMatch's hard accessibility gate before Gemini sequenced the days. Cost estimates, facility statuses, and source links are hydrated directly from audited CeylonCompass records.
+                <strong className="text-[#0B534F]">Suggested Trip Plan:</strong>{" "}
+                Customized for your travel preferences and accessibility needs. All destinations and facility statuses are based on verified Sri Lanka records.
               </div>
             </div>
           ) : (
             <div className="p-4 rounded-lg bg-[#FDF5EB] border border-[#B86B14]/35 flex items-start gap-3">
               <Cpu className="w-5 h-5 text-[#7A4406] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="text-body-sm text-on-surface">
-                <strong className="text-[#7A4406]">
-                  Rule-Based Deterministic Fallback Plan:
-                </strong>{" "}
-                Generated deterministically by CompassMatch without external AI calls
-                {itinerary.fallbackReason ? ` (${itinerary.fallbackReason})` : ""}. All hard accessibility rules, regional grouping, LKR ranges, and official sources remain strictly enforced.
+                <strong className="text-[#7A4406]">Standard Trip Plan:</strong>{" "}
+                Personalized suggestions are temporarily unavailable. Your accessibility needs, regional grouping, and route order remain protected.
               </div>
             </div>
           )}
 
-          {/* Clean Architectural Trip Specification Strip */}
+          {/* Clean Trip Specification Strip */}
           <dl className="grid grid-cols-2 lg:grid-cols-4 rounded-xl bg-surface-container-lowest border border-primary/12 divide-y sm:divide-y-0 sm:divide-x divide-primary/10 overflow-hidden">
             <div className="p-4">
-              <dt className="text-label-caps uppercase text-on-surface-variant">
-                Journey Span
+              <dt className="text-label-caps uppercase text-on-surface-variant font-semibold">
+                Trip Duration
               </dt>
-              <dd className="font-serif text-headline-sm text-primary mt-1 tabular-nums">
+              <dd className="font-serif text-headline-sm text-primary mt-1 tabular-nums font-semibold">
                 {itinerary.days?.length || 1} {itinerary.days?.length === 1 ? "Day" : "Days"} · {totalStops} {totalStops === 1 ? "Stop" : "Stops"}
               </dd>
               <p className="text-[12px] text-on-surface-variant mt-0.5">
@@ -461,22 +567,22 @@ export function ItineraryPage() {
             </div>
 
             <div className="p-4">
-              <dt className="text-label-caps uppercase text-on-surface-variant">
-                Daily Budget Target
+              <dt className="text-label-caps uppercase text-on-surface-variant font-semibold">
+                Estimated Budget
               </dt>
-              <dd className="font-serif text-headline-sm text-primary mt-1">
+              <dd className="font-serif text-headline-sm text-primary mt-1 font-semibold">
                 {BUDGET_TIER_LABELS[profile.budgetTier] || "Moderate Tier"}
               </dd>
               <p className="text-[12px] text-on-surface-variant mt-0.5">
-                Approximate local LKR ranges per stop
+                Estimated local costs per stop
               </p>
             </div>
 
             <div className="p-4">
-              <dt className="text-label-caps uppercase text-on-surface-variant">
-                Preferred Transit
+              <dt className="text-label-caps uppercase text-on-surface-variant font-semibold">
+                Transport
               </dt>
-              <dd className="font-serif text-headline-sm text-primary mt-1">
+              <dd className="font-serif text-headline-sm text-primary mt-1 font-semibold">
                 {formatTransportShort(profile.preferredTransport)}
               </dd>
               <p className="text-[12px] text-on-surface-variant mt-0.5 line-clamp-1">
@@ -485,15 +591,15 @@ export function ItineraryPage() {
             </div>
 
             <div className="p-4">
-              <dt className="text-label-caps uppercase text-on-surface-variant">
-                Enforced Access Gates ({profile.requiredAccessibility?.length || 0})
+              <dt className="text-label-caps uppercase text-on-surface-variant font-semibold">
+                Accessibility Needs ({profile.requiredAccessibility?.length || 0})
               </dt>
               <dd className="mt-1.5 flex flex-wrap gap-1">
                 {profile.requiredAccessibility?.length > 0 ? (
                   profile.requiredAccessibility.map((k) => (
                     <span
                       key={k}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E8F4EE] text-[#14533B] text-[11px] font-semibold"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#ECFDF5] text-[#047857] text-[11px] font-semibold"
                     >
                       <ShieldCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
                       {ACCESSIBILITY_META[k]?.shortLabel || k}
@@ -501,12 +607,108 @@ export function ItineraryPage() {
                   ))
                 ) : (
                   <span className="text-body-sm text-on-surface-variant">
-                    No strict gates set
+                    No specific needs set
                   </span>
                 )}
               </dd>
             </div>
           </dl>
+
+          {/* Estimated Trip Budget Summary */}
+          <div className="rounded-xl bg-surface-container-lowest border border-primary/12 p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-primary/10">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-soft-sage flex items-center justify-center text-primary">
+                  <Wallet className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="font-serif text-[18px] sm:text-[20px] font-semibold text-primary leading-tight">
+                    Estimated Trip Budget Breakdown
+                  </h2>
+                  <p className="text-[13px] text-on-surface-variant mt-0.5">
+                    Calculated estimates for activities, local transport, and meals across {budgetBreakdown.daysCount} {budgetBreakdown.daysCount === 1 ? "day" : "days"}.
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-right shrink-0">
+                <span className="text-label-caps uppercase text-on-surface-variant block">
+                  Target Budget ({BUDGET_TIER_LABELS[profile.budgetTier] || "Moderate"})
+                </span>
+                <span className="font-serif text-headline-sm text-primary font-semibold tabular-nums">
+                  ~LKR {budgetBreakdown.userTargetTotal.toLocaleString()}
+                </span>
+              </div>
+            </div>
+
+            {/* 4 Cost Breakdown Columns */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-3.5 rounded-lg bg-coconut-white border border-border-subtle space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant block">
+                  Sightseeing &amp; Activities
+                </span>
+                <div className="font-serif text-[18px] font-bold text-primary tabular-nums">
+                  LKR {budgetBreakdown.activityMin.toLocaleString()} – {budgetBreakdown.activityMax.toLocaleString()}
+                </div>
+                <p className="text-[12px] text-on-surface-variant">
+                  Entry tickets and local site visits across {totalStops} {totalStops === 1 ? "stop" : "stops"}.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-coconut-white border border-border-subtle space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant block">
+                  Transportation ({budgetBreakdown.transportLabel})
+                </span>
+                <div className="font-serif text-[18px] font-bold text-primary tabular-nums">
+                  LKR {budgetBreakdown.transportMin.toLocaleString()} – {budgetBreakdown.transportMax.toLocaleString()}
+                </div>
+                <p className="text-[12px] text-on-surface-variant">
+                  Estimated {formatTransportShort(profile.preferredTransport)} hire or regional fares.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-coconut-white border border-border-subtle space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant block">
+                  Food &amp; Refreshments
+                </span>
+                <div className="font-serif text-[18px] font-bold text-primary tabular-nums">
+                  LKR {budgetBreakdown.foodMin.toLocaleString()} – {budgetBreakdown.foodMax.toLocaleString()}
+                </div>
+                <p className="text-[12px] text-on-surface-variant">
+                  Daily local dining and tea stops for {budgetBreakdown.daysCount} {budgetBreakdown.daysCount === 1 ? "day" : "days"}.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-soft-sage border border-primary/20 space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-primary block">
+                  Total Estimated Cost
+                </span>
+                <div className="font-serif text-[18px] font-bold text-primary tabular-nums">
+                  LKR {budgetBreakdown.totalMin.toLocaleString()} – {budgetBreakdown.totalMax.toLocaleString()}
+                </div>
+                <p className="text-[12px] text-secondary font-medium">
+                  {budgetBreakdown.isWithinBudget
+                    ? "✓ Comfortably within your budget"
+                    : "Estimated range for standard plan"}
+                </p>
+              </div>
+            </div>
+
+            {/* Helpful Transparent Note */}
+            <div className="p-3.5 rounded-lg bg-warm-sand/40 border border-primary/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[13px] text-on-surface">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-primary">Budget Guidance:</span>
+                <span>
+                  {budgetBreakdown.isWithinBudget
+                    ? `This itinerary fits your ${BUDGET_TIER_LABELS[profile.budgetTier] || "chosen"} budget target with an estimated buffer for personal shopping.`
+                    : "Tip: Opting for local tuk-tuks or public trains and visiting open promenades helps keep your travel expenses well within economy limits."}
+                </span>
+              </div>
+              <span className="text-[11px] text-on-surface-variant shrink-0">
+                * Travel costs are estimated based on local rates.
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -528,9 +730,9 @@ export function ItineraryPage() {
               <div className="px-6 py-5 bg-[#FAF3EE] border-b border-primary/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 text-label-caps uppercase tracking-widest text-[#9E4E2E]">
+                    <span className="inline-flex items-center gap-1.5 text-label-caps uppercase tracking-widest text-[#9E4E2E] font-semibold">
                       <Zap className="w-3.5 h-3.5" aria-hidden="true" />
-                      Smart Trip Rescue Revision
+                      Trip Adjusted
                     </span>
                     <PlannerModeBadge mode={activeRescue.mode} />
                     {activeRescue.timestamp && (
@@ -543,10 +745,10 @@ export function ItineraryPage() {
                     id="rescue-ledger-heading"
                     className="font-serif text-headline-sm text-primary"
                   >
-                    What Changed &amp; Why
+                    Trip Updates
                   </h2>
                   <p className="text-body-sm text-on-surface">
-                    <strong>Trigger:</strong> “{activeRescue.reason}”
+                    <strong>Reason:</strong> “{activeRescue.reason}”
                   </p>
                 </div>
 
@@ -564,7 +766,7 @@ export function ItineraryPage() {
                       onChange={(e) =>
                         setSelectedRescueIndex(Number(e.target.value))
                       }
-                      className="h-10 px-3 rounded-md bg-surface-container-lowest border border-primary/20 text-label-md text-primary"
+                      className="h-10 px-3 rounded-md bg-surface-container-lowest border border-primary/20 text-label-md text-primary font-medium"
                     >
                       {rescueHistory.map((entry, idx) => (
                         <option key={idx} value={idx}>
@@ -581,11 +783,11 @@ export function ItineraryPage() {
                 {/* Col 1: Removed */}
                 <div className="p-5 space-y-2.5 bg-[#FDECE9]/35">
                   <div className="flex items-center justify-between">
-                    <span className="text-label-caps uppercase tracking-wider text-[#8C1818] inline-flex items-center gap-1.5">
+                    <span className="text-label-caps uppercase tracking-wider text-[#8C1818] inline-flex items-center gap-1.5 font-semibold">
                       <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      Removed Stops
+                      Places Removed
                     </span>
-                    <span className="text-label-md text-[#8C1818] tabular-nums">
+                    <span className="text-label-md text-[#8C1818] tabular-nums font-semibold">
                       {activeRescue.removedDestinationIds?.length || 0}
                     </span>
                   </div>
@@ -604,7 +806,7 @@ export function ItineraryPage() {
                     </ul>
                   ) : (
                     <p className="text-body-sm text-on-surface-variant">
-                      None — previous stops still met all updated safety constraints.
+                      None — previous places still suit your updated preferences.
                     </p>
                   )}
                 </div>
@@ -612,11 +814,11 @@ export function ItineraryPage() {
                 {/* Col 2: Added */}
                 <div className="p-5 space-y-2.5 bg-[#E8F4EE]/45">
                   <div className="flex items-center justify-between">
-                    <span className="text-label-caps uppercase tracking-wider text-[#14533B] inline-flex items-center gap-1.5">
+                    <span className="text-label-caps uppercase tracking-wider text-[#047857] inline-flex items-center gap-1.5 font-semibold">
                       <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      Added Compatible Stops
+                      Places Added
                     </span>
-                    <span className="text-label-md text-[#14533B] tabular-nums">
+                    <span className="text-label-md text-[#047857] tabular-nums font-semibold">
                       {activeRescue.addedDestinationIds?.length || 0}
                     </span>
                   </div>
@@ -626,7 +828,7 @@ export function ItineraryPage() {
                         <li key={did}>
                           <Link
                             to={`/destinations/${did}`}
-                            className="inline-flex items-center gap-1.5 text-label-md text-[#14533B] font-semibold hover:underline"
+                            className="inline-flex items-center gap-1.5 text-label-md text-[#047857] font-semibold hover:underline"
                           >
                             <span>+ {formatDestinationName(did, destinationNames)}</span>
                           </Link>
@@ -635,7 +837,7 @@ export function ItineraryPage() {
                     </ul>
                   ) : (
                     <p className="text-body-sm text-on-surface-variant">
-                      No additional stops required for the revised duration.
+                      No additional stops needed for this duration.
                     </p>
                   )}
                 </div>
@@ -643,11 +845,11 @@ export function ItineraryPage() {
                 {/* Col 3: Retained */}
                 <div className="p-5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-label-caps uppercase tracking-wider text-primary inline-flex items-center gap-1.5">
+                    <span className="text-label-caps uppercase tracking-wider text-primary inline-flex items-center gap-1.5 font-semibold">
                       <ShieldCheck className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
-                      Retained Safe Stops
+                      Places Kept
                     </span>
-                    <span className="text-label-md text-on-surface-variant tabular-nums">
+                    <span className="text-label-md text-on-surface-variant tabular-nums font-semibold">
                       {activeRescue.keptDestinationIds?.length || 0}
                     </span>
                   </div>
@@ -666,7 +868,7 @@ export function ItineraryPage() {
                     </ul>
                   ) : (
                     <p className="text-body-sm text-on-surface-variant">
-                      Complete route replacement performed.
+                      Complete route updated.
                     </p>
                   )}
                 </div>
@@ -675,7 +877,7 @@ export function ItineraryPage() {
               {/* Editorial Summary + Itemized Audit Log */}
               <div className="p-6 space-y-3 bg-ivory/60">
                 <p className="text-body-md text-primary leading-relaxed">
-                  <strong>Adaptation rationale:</strong> {rescueRationale.summary}
+                  <strong>Why your trip was adjusted:</strong> {rescueRationale.summary}
                 </p>
                 {rescueRationale.auditNote && (
                   <p className="text-[12px] text-on-surface-variant">
@@ -705,15 +907,15 @@ export function ItineraryPage() {
         <div className="max-w-[1360px] mx-auto space-y-8">
           <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-primary/12">
             <div>
-              <p className="text-label-caps uppercase text-secondary tracking-widest">
-                Chronological Field Guide
+              <p className="text-label-caps uppercase text-secondary tracking-widest font-semibold">
+                Your Schedule
               </p>
               <h2 className="font-serif text-headline-lg-mobile md:text-headline-lg text-primary mt-1">
-                Day-by-Day Sequence
+                Day-by-Day Plan
               </h2>
             </div>
             <p className="text-body-sm text-on-surface-variant">
-              Stops are ordered regionally to minimize cross-island transit fatigue.
+              Stops are arranged in a comfortable regional order.
             </p>
           </header>
 
@@ -743,7 +945,7 @@ export function ItineraryPage() {
                         destinationId={primaryStop?.destinationId}
                         name={primaryStop?.destinationName || day.theme}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-primary/75 via-primary/15 to-transparent" />
+                      <div className="absolute inset-0 bg-black/40" />
 
                       <div className="absolute top-4 left-4 flex items-center gap-2">
                         <span className="px-3 py-1 rounded-md bg-primary-container/90 backdrop-blur-sm text-on-primary text-label-caps uppercase tracking-wider tabular-nums">
@@ -854,15 +1056,15 @@ export function ItineraryPage() {
 
                               {/* Why Selected */}
                               <p className="text-body-sm text-on-surface leading-relaxed bg-ivory p-3.5 rounded-md border border-primary/10">
-                                <strong className="text-primary">Why matched:</strong>{" "}
+                                <strong className="text-primary">Why this place suits you:</strong>{" "}
                                 {stop.explanation}
                               </p>
 
                               {/* Activities & Formatted Transport */}
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                                 <div className="space-y-1.5">
-                                  <h5 className="text-label-caps uppercase text-on-surface-variant">
-                                    Suggested Activities
+                                  <h5 className="text-label-caps uppercase text-on-surface-variant font-semibold">
+                                    Things to Do
                                   </h5>
                                   <ul className="space-y-1.5 text-body-sm text-on-surface">
                                     {(stop.suggestedActivities || []).map((act, i) => (
@@ -878,9 +1080,9 @@ export function ItineraryPage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                  <h5 className="text-label-caps uppercase text-on-surface-variant flex items-center gap-1.5">
+                                  <h5 className="text-label-caps uppercase text-on-surface-variant flex items-center gap-1.5 font-semibold">
                                     <Car className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
-                                    <span>Transfer &amp; Approach</span>
+                                    <span>Getting Here</span>
                                   </h5>
                                   <p className="text-body-sm text-on-surface leading-relaxed">
                                     {formatTransportOption(stop.transportOption)}
@@ -893,13 +1095,13 @@ export function ItineraryPage() {
                                 <div className="space-y-2 pt-2 border-t border-primary/8">
                                   {shortAccessBadges.length > 0 && (
                                     <div className="flex flex-wrap items-center gap-1.5">
-                                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#14533B] mr-1">
-                                        Confirmed Access:
+                                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] mr-1">
+                                        Available Facilities:
                                       </span>
                                       {shortAccessBadges.map((badge, i) => (
                                         <span
                                           key={i}
-                                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-[#E8F4EE] text-[#14533B] border border-[#1F6F50]/25 text-[12px] font-medium"
+                                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-[#ECFDF5] text-[#047857] border border-[#10B981]/25 text-[12px] font-medium"
                                         >
                                           <ShieldCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
                                           <span>{badge}</span>
@@ -912,7 +1114,7 @@ export function ItineraryPage() {
                                       key={i}
                                       className="text-[13px] text-on-surface-variant leading-relaxed"
                                     >
-                                      <strong className="text-primary">Field note:</strong>{" "}
+                                      <strong className="text-primary">Helpful tip:</strong>{" "}
                                       {note}
                                     </p>
                                   ))}
@@ -922,9 +1124,9 @@ export function ItineraryPage() {
                               {/* What Remains Unknown / Verification Flags */}
                               {stop.uncertaintyFlags?.length > 0 && (
                                 <div className="p-3 rounded-md bg-[#FDF5EB] border-l-4 border-l-[#B86B14] border border-[#B86B14]/30 space-y-1">
-                                  <p className="text-label-caps uppercase text-[#7A4406] flex items-center gap-1.5">
+                                  <p className="text-label-caps uppercase text-[#7A4406] flex items-center gap-1.5 font-semibold">
                                     <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                    <span>Unverified Details — Confirm Before Arrival</span>
+                                    <span>Please Check Before Visiting</span>
                                   </p>
                                   <ul className="space-y-0.5 text-[13px] text-[#7A4406]">
                                     {stop.uncertaintyFlags.map((flag, i) => (
@@ -973,14 +1175,14 @@ export function ItineraryPage() {
           {/* Left 7 Cols: Held-Back Alternatives + Disclaimers */}
           <div className="lg:col-span-7 space-y-6">
             <div>
-              <p className="text-label-caps uppercase text-secondary tracking-widest">
-                Held Back For Local Verification
+              <p className="text-label-caps uppercase text-secondary tracking-widest font-semibold">
+                Places to Consider
               </p>
               <h2 className="font-serif text-headline-lg-mobile text-primary mt-1">
-                Alternatives With Unknown Attributes
+                Places With Unconfirmed Details
               </h2>
               <p className="text-body-sm text-on-surface-variant mt-1 leading-relaxed">
-                These nearby sites have no confirmed barriers, but at least one required facility is unverified on record—so CompassMatch held them out of your automatic schedule.
+                These nearby places might suit you, but some accessibility details have not yet been confirmed locally.
               </p>
             </div>
 
@@ -996,8 +1198,8 @@ export function ItineraryPage() {
                         <span className="text-label-caps uppercase text-secondary">
                           {alt.region}
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-[#FDF5EB] text-[#7A4406] border border-[#B86B14]/25 text-label-md tabular-nums">
-                          {alt.matchScore}/100
+                        <span className="px-2 py-0.5 rounded bg-[#FDF5EB] text-[#7A4406] border border-[#B86B14]/25 text-label-md tabular-nums font-semibold">
+                          {alt.matchScore}% Match
                         </span>
                       </div>
                       <Link
@@ -1008,7 +1210,7 @@ export function ItineraryPage() {
                       </Link>
                       {alt.unknownAttributes?.length > 0 && (
                         <p className="text-[12px] text-[#7A4406] font-medium">
-                          Unknown:{" "}
+                          Not confirmed:{" "}
                           {alt.unknownAttributes
                             .map((attr) => ACCESSIBILITY_META[attr]?.shortLabel || attr)
                             .join(", ")}
@@ -1020,7 +1222,7 @@ export function ItineraryPage() {
                         to={`/destinations/${alt.destinationId}`}
                         className="text-label-md text-secondary hover:text-primary font-semibold inline-flex items-center gap-1"
                       >
-                        <span>Inspect Audit Dossier</span>
+                        <span>View Details</span>
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </Link>
                     </div>
@@ -1029,15 +1231,15 @@ export function ItineraryPage() {
               </div>
             ) : (
               <div className="p-5 rounded-lg bg-surface-container-lowest border border-primary/10 text-body-sm text-on-surface-variant">
-                No additional unverified alternatives were flagged for this route.
+                No additional places flagged for this route.
               </div>
             )}
 
             {itinerary.disclaimers?.length > 0 && (
               <div className="p-5 rounded-xl bg-surface-container-lowest border border-primary/10 space-y-2">
-                <p className="text-label-caps uppercase text-primary flex items-center gap-1.5">
+                <p className="text-label-caps uppercase text-primary flex items-center gap-1.5 font-semibold">
                   <Info className="w-4 h-4 text-secondary" aria-hidden="true" />
-                  <span>Data &amp; Pricing Notes</span>
+                  <span>Travel &amp; Cost Notes</span>
                 </p>
                 <ul className="space-y-1 text-body-sm text-on-surface-variant">
                   {itinerary.disclaimers.map((d, i) => (
@@ -1048,16 +1250,16 @@ export function ItineraryPage() {
             )}
           </div>
 
-          {/* Right 5 Cols: Corridor Support & Emergency Dispatch */}
+          {/* Right 5 Cols: Emergency & Local Support */}
           <aside className="lg:col-span-5 bg-surface-container-lowest p-6 rounded-xl border border-primary/12 space-y-5 flex flex-col justify-between">
             <div className="space-y-4">
               <div>
-                <p className="text-label-caps uppercase text-[#8C1818] tracking-widest flex items-center gap-1.5">
+                <p className="text-label-caps uppercase text-[#8C1818] tracking-widest flex items-center gap-1.5 font-semibold">
                   <Hospital className="w-4 h-4" aria-hidden="true" />
-                  <span>Corridor Support &amp; Dispatch</span>
+                  <span>Emergency &amp; Local Help</span>
                 </p>
                 <h3 className="font-serif text-headline-sm text-primary mt-1">
-                  Services Linked to Your Stops
+                  Services Near Your Stops
                 </h3>
               </div>
 

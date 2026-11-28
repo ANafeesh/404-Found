@@ -96,7 +96,7 @@ function buildRescueExplanation({
     );
   }
 
-  const deterministicWhy = `Smart Trip Rescue re-evaluated all destinations for "${reason}". ${
+  const deterministicWhy = `We re-evaluated all destinations for "${reason}". ${
     removedDestinationIds.length > 0
       ? `${removedDestinationIds.length} stop(s) were removed due to updated accessibility, budget, transport, or duration constraints.`
       : "Existing compatible stops were preserved."

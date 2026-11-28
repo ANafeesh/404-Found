@@ -74,7 +74,7 @@ export function DestinationDetailPage() {
       >
         <Loader2 className="w-7 h-7 animate-spin text-secondary" aria-hidden="true" />
         <p className="text-body-md text-on-surface-variant">
-          Loading destination audit dossier…
+          Loading destination details…
         </p>
       </div>
     );
@@ -92,14 +92,14 @@ export function DestinationDetailPage() {
             Destination Not Found
           </h1>
           <p className="text-body-md text-on-surface-variant">
-            {error || "We could not find an audit record for this destination."}
+            {error || "We could not find details for this destination."}
           </p>
           <Link
             to="/discover"
-            className="inline-flex items-center gap-2 h-11 px-5 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors"
+            className="inline-flex items-center gap-2 h-11 px-5 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors font-semibold"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to Explorer</span>
+            <span>Back to Explore</span>
           </Link>
         </div>
       </div>
@@ -127,16 +127,16 @@ export function DestinationDetailPage() {
 
   return (
     <div className="flex flex-col w-full">
-      {/* Editorial Dossier Header on Coconut Ivory */}
+      {/* Editorial Header on Coconut Ivory */}
       <section className="w-full bg-ivory border-b border-primary/10 px-margin-mobile md:px-margin py-8 lg:py-12">
         <div className="max-w-[1360px] mx-auto space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               to="/discover"
-              className="inline-flex items-center gap-1.5 text-label-lg text-secondary hover:text-primary transition-colors"
+              className="inline-flex items-center gap-1.5 text-label-lg text-secondary hover:text-primary transition-colors font-semibold"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Back to Explorer</span>
+              <span>Back to Explore</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -195,19 +195,19 @@ export function DestinationDetailPage() {
                   className={cn(
                     "h-12 px-5 rounded-md text-label-lg border transition-colors inline-flex items-center gap-2",
                     isSelected
-                      ? "bg-[#E8F4EE] text-[#14533B] border-[#1F6F50]/30"
+                      ? "bg-[#ECFDF5] text-[#047857] border-[#10B981]/30"
                       : "bg-surface-container-lowest text-primary border-primary/20 hover:bg-surface-container"
                   )}
                 >
                   {isSelected ? (
                     <>
                       <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
-                      <span>Shortlisted for Trip</span>
+                      <span>Added to Trip</span>
                     </>
                   ) : (
                     <>
                       <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
-                      <span>Shortlist for Trip</span>
+                      <span>Add to Trip</span>
                     </>
                   )}
                 </button>
@@ -221,7 +221,7 @@ export function DestinationDetailPage() {
                   name={destination.name}
                   loading="eager"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-black/40" />
                 <figcaption className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-on-primary text-label-md">
                   <span>{imgMeta.tag}</span>
                   {destination.coordinates && (
@@ -239,40 +239,40 @@ export function DestinationDetailPage() {
             <div className="p-4 rounded-lg bg-[#EEF2F1] border border-[#5A6A68]/25 flex items-start gap-3 text-body-sm text-on-surface">
               <Info className="w-5 h-5 text-[#3B4A48] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <strong className="text-primary">Demo Scenario Notice:</strong>{" "}
-                This dossier includes simulated accessibility modeling for demonstration purposes. Confirm specific property ramps, doorway widths, and washroom access directly before arrival.
+                <strong className="text-primary">Travel Note:</strong>{" "}
+                This place includes sample accessibility modeling. Please confirm specific ramps and doorway widths directly before arrival.
               </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* Main Dossier Body */}
+      {/* Main Details Body */}
       <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left 8 Cols: Architectural Accessibility Ledger + Highlights + Sources */}
+          {/* Left 8 Cols: Accessibility + Highlights + Sources */}
           <div className="lg:col-span-8 space-y-8">
-            {/* Architectural Accessibility Audit Ledger */}
+            {/* Accessibility Details */}
             <div className="bg-surface-container-lowest rounded-xl border border-primary/12 overflow-hidden">
               <div className="p-6 md:p-7 border-b border-primary/10 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                   <div>
-                    <p className="text-label-caps uppercase text-secondary tracking-widest">
-                      Six-Point Facility Ledger
+                    <p className="text-label-caps uppercase text-secondary tracking-widest font-semibold">
+                      Accessibility Details
                     </p>
                     <h2 className="font-serif text-headline-lg-mobile md:text-headline-lg text-primary mt-1">
-                      Accessibility &amp; Terrain Status
+                      Accessibility &amp; Facilities
                     </h2>
                   </div>
-                  <div className="flex items-center gap-3 text-label-md tabular-nums">
-                    <span className="text-[#14533B] font-semibold">
-                      {confirmedCount} Confirmed
+                  <div className="flex items-center gap-3 text-label-md tabular-nums font-semibold">
+                    <span className="text-[#047857]">
+                      {confirmedCount} Available
                     </span>
-                    <span className="text-[#7A4406] font-semibold">
-                      {unknownCount} Unknown
+                    <span className="text-[#7A4406]">
+                      {unknownCount} Not Confirmed
                     </span>
-                    <span className="text-[#8C1818] font-semibold">
-                      {unavailableCount} Unavailable
+                    <span className="text-[#8C1818]">
+                      {unavailableCount} Not Available
                     </span>
                   </div>
                 </div>
@@ -330,9 +330,9 @@ export function DestinationDetailPage() {
 
               {destination.accessibility?.notes && (
                 <div className="p-6 md:px-7 bg-ivory border-t border-primary/10 space-y-1.5">
-                  <p className="text-label-caps uppercase text-primary flex items-center gap-1.5">
+                  <p className="text-label-caps uppercase text-primary flex items-center gap-1.5 font-semibold">
                     <ShieldCheck className="w-4 h-4 text-secondary" aria-hidden="true" />
-                    <span>Field Audit Notes</span>
+                    <span>Helpful Tips</span>
                   </p>
                   <p className="text-body-sm text-on-surface leading-relaxed">
                     {destination.accessibility.notes}
@@ -341,15 +341,15 @@ export function DestinationDetailPage() {
               )}
             </div>
 
-            {/* Editorial Numbered Highlights */}
+            {/* Things to Do */}
             {destination.highlights?.length > 0 && (
               <div className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12 space-y-4">
                 <div>
-                  <p className="text-label-caps uppercase text-secondary tracking-widest">
-                    On-Site Experience
+                  <p className="text-label-caps uppercase text-secondary tracking-widest font-semibold">
+                    Experiences
                   </p>
                   <h2 className="font-serif text-headline-lg-mobile text-primary mt-1">
-                    Site Highlights
+                    Things to Do
                   </h2>
                 </div>
                 <ol className="divide-y divide-primary/10">
@@ -368,11 +368,11 @@ export function DestinationDetailPage() {
               </div>
             )}
 
-            {/* Official Information Sources */}
+            {/* Information Sources */}
             <div className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12 space-y-4">
               <div>
-                <p className="text-label-caps uppercase text-secondary tracking-widest">
-                  Provenance &amp; References
+                <p className="text-label-caps uppercase text-secondary tracking-widest font-semibold">
+                  References
                 </p>
                 <h2 className="font-serif text-headline-lg-mobile text-primary mt-1">
                   Information Sources
@@ -397,7 +397,7 @@ export function DestinationDetailPage() {
                 </div>
               ) : (
                 <p className="text-body-sm text-on-surface-variant">
-                  No external reference links stored for this record.
+                  No external links stored for this place.
                 </p>
               )}
             </div>
@@ -407,13 +407,13 @@ export function DestinationDetailPage() {
           <aside className="lg:col-span-4 space-y-6">
             <div className="bg-surface-container-lowest rounded-xl p-6 border border-primary/12 space-y-5">
               <h2 className="font-serif text-headline-sm text-primary pb-3 border-b border-primary/10">
-                Practical Travel Details
+                Travel Details
               </h2>
 
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 text-label-caps uppercase text-on-surface-variant">
                   <Wallet className="w-4 h-4 text-secondary" aria-hidden="true" />
-                  <span>Approximate Daily Cost</span>
+                  <span>Estimated Daily Cost</span>
                 </div>
                 <p className="font-serif text-headline-sm text-primary tabular-nums">
                   {formatCostRange(destination.estimatedDailyCostLKR)}
@@ -428,7 +428,7 @@ export function DestinationDetailPage() {
               <div className="pt-4 border-t border-primary/10 space-y-1">
                 <div className="flex items-center gap-2 text-label-caps uppercase text-on-surface-variant">
                   <Clock className="w-4 h-4 text-secondary" aria-hidden="true" />
-                  <span>Recommended Visit Pace</span>
+                  <span>Suggested Duration</span>
                 </div>
                 <p className="text-numerical-data text-primary tabular-nums">
                   Approx. {destination.recommendedDurationHours || 3} hours
@@ -459,7 +459,7 @@ export function DestinationDetailPage() {
                         <span
                           className={cn(
                             "text-[11px] font-bold uppercase tracking-wider",
-                            supported ? "text-[#14533B]" : "text-on-surface-variant"
+                            supported ? "text-[#047857]" : "text-on-surface-variant"
                           )}
                         >
                           {supported ? "Available" : "Not Listed"}

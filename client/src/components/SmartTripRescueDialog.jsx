@@ -161,7 +161,7 @@ export function SmartTripRescueDialog({
       aria-labelledby="smart-rescue-dialog-title"
     >
       <div
-        className="fixed inset-0 bg-[#163C3A]/45 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
         onClick={onClose}
       />
 
@@ -169,25 +169,25 @@ export function SmartTripRescueDialog({
         {/* Header */}
         <div className="px-6 py-5 bg-[#FAF3EE] border-b border-primary/10 flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <span className="text-label-caps uppercase text-[#9E4E2E] tracking-widest inline-flex items-center gap-1.5">
+            <span className="text-label-caps uppercase text-[#9E4E2E] tracking-widest inline-flex items-center gap-1.5 font-semibold">
               <Zap className="w-3.5 h-3.5" aria-hidden="true" />
-              Adaptive Re-Routing
+              Adjust Trip
             </span>
             <h2
               id="smart-rescue-dialog-title"
               className="font-serif text-headline-sm text-primary"
             >
-              Smart Trip Rescue
+              Adjust My Trip
             </h2>
             <p className="text-body-sm text-on-surface-variant">
-              Update your constraints below. CompassMatch will re-screen every stop and generate a side-by-side What Changed &amp; Why ledger.
+              Plans changed? Update your trip to suit your new needs.
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Smart Trip Rescue dialog"
+            aria-label="Close Adjust My Trip dialog"
             className="w-11 h-11 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -200,10 +200,10 @@ export function SmartTripRescueDialog({
           className="flex-1 overflow-y-auto p-6 space-y-6"
           noValidate
         >
-          {/* Quick Scenarios */}
+          {/* Quick Options */}
           <div className="space-y-2">
-            <span className="text-label-caps uppercase text-on-surface-variant block">
-              Common On-Trip Changes
+            <span className="text-label-caps uppercase text-on-surface-variant block font-semibold">
+              Quick Options
             </span>
             <div className="flex flex-wrap gap-2">
               {QUICK_SCENARIOS.map((preset) => (
@@ -223,9 +223,9 @@ export function SmartTripRescueDialog({
           <div>
             <label
               htmlFor="rescue-reason"
-              className="text-label-caps uppercase text-primary block mb-1.5"
+              className="text-label-caps uppercase text-primary block mb-1.5 font-semibold"
             >
-              Why are you adapting this trip? (Required)
+              What has changed? (Required)
             </label>
             <textarea
               id="rescue-reason"
@@ -234,15 +234,15 @@ export function SmartTripRescueDialog({
               maxLength={400}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Companion now requires step-free entry and accessible restrooms…"
+              placeholder="e.g. Need a shorter trip, lower budget, or wheelchair access…"
               className="w-full p-3 rounded-md bg-ivory border border-primary/20 text-body-sm text-primary placeholder:text-outline focus:border-lagoon"
             />
           </div>
 
           {/* Duration */}
           <fieldset>
-            <legend className="text-label-caps uppercase text-primary block mb-2">
-              Revised Duration (Days)
+            <legend className="text-label-caps uppercase text-primary block mb-2 font-semibold">
+              Number of Days
             </legend>
             <div className="flex flex-wrap gap-2">
               {[1, 2, 3, 4, 5, 6, 7].map((d) => (
@@ -252,7 +252,7 @@ export function SmartTripRescueDialog({
                   onClick={() => setDays(d)}
                   aria-pressed={days === d}
                   className={cn(
-                    "h-10 min-w-[46px] px-3.5 rounded-md text-label-md tabular-nums border transition-colors",
+                    "h-10 min-w-[46px] px-3.5 rounded-md text-label-md tabular-nums border transition-colors font-semibold",
                     days === d
                       ? "bg-primary-container text-on-primary border-primary-container"
                       : "bg-ivory text-on-surface border-primary/15 hover:bg-surface-container"
@@ -266,8 +266,8 @@ export function SmartTripRescueDialog({
 
           {/* Budget */}
           <fieldset>
-            <legend className="text-label-caps uppercase text-primary block mb-2">
-              Revised Budget Tier
+            <legend className="text-label-caps uppercase text-primary block mb-2 font-semibold">
+              Budget
             </legend>
             <div className="grid grid-cols-3 gap-2">
               {BUDGET_TIERS.map((tier) => (
@@ -277,7 +277,7 @@ export function SmartTripRescueDialog({
                   onClick={() => setBudgetTier(tier.value)}
                   aria-pressed={budgetTier === tier.value}
                   className={cn(
-                    "py-2.5 px-3 rounded-md text-label-md border transition-colors",
+                    "py-2.5 px-3 rounded-md text-label-md border transition-colors font-semibold",
                     budgetTier === tier.value
                       ? "bg-primary text-on-primary border-primary"
                       : "bg-ivory text-on-surface border-primary/15 hover:bg-surface-container"
@@ -291,8 +291,8 @@ export function SmartTripRescueDialog({
 
           {/* Transport */}
           <fieldset>
-            <legend className="text-label-caps uppercase text-primary block mb-2">
-              Revised Transport Mode
+            <legend className="text-label-caps uppercase text-primary block mb-2 font-semibold">
+              How will you travel?
             </legend>
             <div className="grid grid-cols-2 gap-2">
               {TRANSPORT_MODES.map((mode) => (
@@ -304,7 +304,7 @@ export function SmartTripRescueDialog({
                   className={cn(
                     "py-2.5 px-3 rounded-md text-label-md border transition-colors text-left flex items-center justify-between",
                     preferredTransport === mode.value
-                      ? "bg-primary-container text-on-primary border-primary-container"
+                      ? "bg-primary-container text-on-primary border-primary-container font-semibold"
                       : "bg-ivory text-on-surface border-primary/15 hover:bg-surface-container"
                   )}
                 >
@@ -319,8 +319,8 @@ export function SmartTripRescueDialog({
 
           {/* Accessibility Requirements */}
           <fieldset>
-            <legend className="text-label-caps uppercase text-primary block mb-2">
-              Required Accessibility Gates
+            <legend className="text-label-caps uppercase text-primary block mb-2 font-semibold">
+              Accessibility Needs
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {ACCESSIBILITY_KEYS.map((key) => {
@@ -355,9 +355,9 @@ export function SmartTripRescueDialog({
           <div>
             <label
               htmlFor="rescue-region"
-              className="text-label-caps uppercase text-primary block mb-1.5"
+              className="text-label-caps uppercase text-primary block mb-1.5 font-semibold"
             >
-              Region Focus (Optional)
+              Region (Optional)
             </label>
             <select
               id="rescue-region"
@@ -380,7 +380,7 @@ export function SmartTripRescueDialog({
               onChange={(e) => setPreferFallback(e.target.checked)}
               className="w-4 h-4 rounded accent-primary"
             />
-            <span>Force rule-based deterministic re-routing</span>
+            <span>Use standard plan (no AI)</span>
           </label>
 
           {error && (
@@ -404,17 +404,17 @@ export function SmartTripRescueDialog({
             <button
               type="submit"
               disabled={submitting}
-              className="h-11 px-6 rounded-md bg-terracotta text-white text-label-lg hover:bg-terracotta-dark disabled:opacity-60 transition-colors inline-flex items-center gap-2"
+              className="h-11 px-6 rounded-md bg-terracotta text-white text-label-lg hover:bg-terracotta-dark disabled:opacity-60 transition-colors inline-flex items-center gap-2 font-semibold"
             >
               {submitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  <span>Re-Routing…</span>
+                  <span>Updating…</span>
                 </>
               ) : (
                 <>
                   <Zap className="w-4 h-4" aria-hidden="true" />
-                  <span>Apply Smart Trip Rescue</span>
+                  <span>Update My Trip</span>
                 </>
               )}
             </button>

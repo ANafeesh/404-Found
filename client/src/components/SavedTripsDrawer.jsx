@@ -53,7 +53,7 @@ export function SavedTripsDrawer() {
       aria-labelledby="saved-trips-drawer-title"
     >
       <div
-        className="fixed inset-0 bg-[#163C3A]/45 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
         onClick={closeDrawer}
       />
 
@@ -66,17 +66,17 @@ export function SavedTripsDrawer() {
                 id="saved-trips-drawer-title"
                 className="font-serif text-headline-sm text-primary"
               >
-                Saved Itineraries
+                My Trips
               </h2>
               <p className="text-label-md text-on-surface-variant tabular-nums" aria-live="polite">
-                {savedTrips.length} {savedTrips.length === 1 ? "journey" : "journeys"} saved
+                {savedTrips.length} {savedTrips.length === 1 ? "saved trip" : "saved trips"}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={closeDrawer}
-            aria-label="Close saved itineraries panel"
+            aria-label="Close saved trips panel"
             className="w-11 h-11 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors"
           >
             <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
@@ -93,7 +93,7 @@ export function SavedTripsDrawer() {
           {loadingTrips ? (
             <div className="py-12 flex flex-col items-center justify-center text-on-surface-variant gap-3" role="status">
               <Loader2 className="w-6 h-6 animate-spin text-secondary" aria-hidden="true" />
-              <p className="text-body-sm">Loading saved itineraries…</p>
+              <p className="text-body-sm">Loading your trips…</p>
             </div>
           ) : tripsError ? (
             <div role="alert" className="p-4 rounded-lg bg-[#FDECE9] border border-error/25 text-[#8C1818] text-body-sm space-y-2">
@@ -109,17 +109,17 @@ export function SavedTripsDrawer() {
           ) : savedTrips.length === 0 ? (
             <div className="py-12 px-5 text-center rounded-lg bg-ivory border border-primary/10 space-y-3">
               <h3 className="font-serif text-headline-sm text-primary">
-                No saved itineraries yet
+                No saved trips yet
               </h3>
               <p className="text-body-sm text-on-surface-variant leading-relaxed">
-                Generate an itinerary in the Trip Planner and save it here to reopen later or adapt on the road with Smart Trip Rescue.
+                Plan a trip with your preferences and save it here to view anytime or adjust as your plans change.
               </p>
               <Link
                 to="/planner"
                 onClick={closeDrawer}
                 className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors"
               >
-                <span>Open Trip Planner</span>
+                <span>Plan My Trip</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
@@ -135,7 +135,7 @@ export function SavedTripsDrawer() {
                   className="p-4 rounded-lg bg-ivory border border-primary/12 hover:border-lagoon/45 transition-colors space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <PlannerModeBadge mode={trip.mode} modelUsed={trip.modelUsed} />
+                    <PlannerModeBadge mode={trip.mode} />
                     {confirmingId === trip.id ? (
                       <div className="flex items-center gap-1.5">
                         <button
@@ -182,20 +182,24 @@ export function SavedTripsDrawer() {
 
                   {trip.rescueHistory?.length > 0 && (
                     <p className="text-[12px] text-[#9E4E2E] font-semibold">
-                      Adapted via Smart Trip Rescue ({trip.rescueHistory.length}×)
+                      Adjusted Trip ({trip.rescueHistory.length}×)
                     </p>
                   )}
 
                   <div className="pt-2 border-t border-primary/10 flex items-center justify-between">
                     <span className="text-label-caps uppercase text-on-surface-variant">
-                      {trip.profileSnapshot?.budgetTier || "moderate"} budget
+                      {trip.profileSnapshot?.budgetTier
+                        ? (trip.profileSnapshot.budgetTier.toLowerCase().includes("budget")
+                            ? trip.profileSnapshot.budgetTier
+                            : `${trip.profileSnapshot.budgetTier} budget`)
+                        : "Trip plan"}
                     </span>
                     <Link
                       to={`/itineraries/${trip.id}`}
                       onClick={closeDrawer}
                       className="inline-flex items-center gap-1 text-label-md text-secondary hover:text-primary font-semibold"
                     >
-                      <span>Open Itinerary</span>
+                      <span>View Trip</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </Link>
                   </div>
@@ -211,7 +215,7 @@ export function SavedTripsDrawer() {
             onClick={closeDrawer}
             className="w-full h-12 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors flex items-center justify-center gap-2"
           >
-            <span>Plan a New Itinerary</span>
+            <span>Plan a New Trip</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
