@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #0284C7;
+  --color-primary-hover: #0369A1;
+  --color-soft-sky: #E0F2FE;
+  --color-warm-sand: #F8EBD5;
+  --color-coconut-white: #FAFAF7;
+  --color-text-primary: #1E293B;
+  --color-text-secondary: #64748B;
+  --color-card-bg: #FFFFFF;
+  --color-border-subtle: #E2E8F0;
+  --color-success: #059669;
+  --color-success-bg: #ECFDF5;
+  --color-caution: #D97706;
+  --color-caution-bg: #FFFBEB;
+  --color-error: #DC2626;
+  --color-error-bg: #FEE2E2;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -12,8 +30,8 @@
   body {
     margin: 0;
     padding: 0;
-    background-color: #effcf9;
-    color: #121e1c;
+    background-color: #FAFAF7;
+    color: #1E293B;
     overscroll-behavior: none;
   }
 
@@ -22,11 +40,12 @@
   h3,
   .font-editorial {
     font-family: "Playfair Display", Georgia, serif;
+    color: #1E293B;
   }
 
-  /* High-visibility keyboard focus rings (WCAG 2.2 AA/AAA) */
+  /* High-visibility keyboard focus rings */
   :focus-visible {
-    outline: 2px solid #056a65;
+    outline: 2px solid #0284C7;
     outline-offset: 2px;
   }
 
@@ -61,13 +80,27 @@
 @media print {
   header,
   footer,
-  .no-print {
+  nav,
+  button,
+  .no-print,
+  #rescue-comparison-panel {
     display: none !important;
   }
   main {
     padding-top: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
   }
   body {
     background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 12pt !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  article, section {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

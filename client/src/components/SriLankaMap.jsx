@@ -189,7 +189,7 @@ export function SriLankaMap({
                       fill="#FFFFFF"
                       height="24"
                       rx="4"
-                      stroke="#163C3A"
+                      stroke="#0284C7"
                       strokeWidth="0.9"
                       width="106"
                     />
@@ -261,7 +261,7 @@ export function SriLankaMap({
             to={`/destinations/${selectedItem.destinationId}`}
             className="shrink-0 text-label-md text-secondary hover:text-primary font-semibold underline"
           >
-            Dossier
+            View Details
           </Link>
         </div>
       )}

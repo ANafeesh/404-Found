@@ -104,13 +104,13 @@ export function ServicesPage() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-3xl space-y-2.5">
               <p className="text-label-caps uppercase tracking-widest text-secondary">
-                Local Support Directory
+                Local Support
               </p>
               <h1 className="font-serif text-display-lg-mobile md:text-display-lg text-primary tracking-tight">
-                On-Route Mobility, Medical &amp; Support Services
+                Helpful Local Services in Sri Lanka
               </h1>
               <p className="text-body-lg text-on-surface-variant leading-relaxed">
-                Search accessible transfer providers, public hospitals, rest stops, dining, and regional guides across Sri Lanka—with explicit separation between official references, demo models, and unknown details.
+                Find accessible transport, hospitals, rest stops, and local guides near your destinations across Sri Lanka.
               </p>
             </div>
 
@@ -125,11 +125,11 @@ export function ServicesPage() {
                 </span>
               </div>
               <div className="flex items-center gap-3 text-label-md">
-                <span className="text-[#14533B] font-semibold">
-                  {officialCount} Official Reference
+                <span className="text-[#047857] font-semibold">
+                  {officialCount} Verified Sources
                 </span>
                 <span className="text-[#3B4A48] font-semibold">
-                  {demoCount} Demo Scenario
+                  {demoCount} Sample Listings
                 </span>
               </div>
             </div>
@@ -240,14 +240,11 @@ export function ServicesPage() {
             </div>
           </div>
 
-          {/* Provenance Policy */}
+          {/* Helpful Travel Note */}
           <div className="p-4 rounded-lg bg-[#EEF2F1] border border-[#5A6A68]/25 flex items-start gap-3 text-body-sm text-on-surface">
             <FlaskConical className="w-4 h-4 text-[#3B4A48] shrink-0 mt-0.5" aria-hidden="true" />
             <p>
-              <strong>Provenance Policy:</strong> Records labeled{" "}
-              <strong>Demo Scenario</strong> model representative regional support options and must be confirmed with licensed local operators. Public hospitals are{" "}
-              <strong>Official References</strong> whose internal ward accessibility remains{" "}
-              <strong>Unknown</strong> until audited on-site.
+              <strong>Helpful Note:</strong> For specialized transport and hospital facilities, we recommend calling ahead before visiting to confirm specific ramp access, vehicle availability, or medical services.
             </p>
           </div>
         </div>
@@ -288,7 +285,7 @@ export function ServicesPage() {
               No services match these filters
             </h2>
             <p className="text-body-sm text-on-surface-variant">
-              Uncheck Confirmed Accessible Only or clear your search query to view public reference records with unknown accessibility.
+              Try clearing your search query or filters to see all available local services.
             </p>
             <button
               type="button"
@@ -358,7 +355,7 @@ export function ServicesPage() {
                     {svc.destinationIds?.length > 0 && (
                       <div className="pt-2.5 border-t border-primary/8 space-y-1.5">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block">
-                          Serves Destinations
+                          Near Places
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {svc.destinationIds.map((destId) => (

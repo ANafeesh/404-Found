@@ -14,11 +14,11 @@ function CompassBrandMark({ className = "w-8 h-8" }) {
       className={className}
       aria-hidden="true"
     >
-      <rect width="36" height="36" rx="8" fill="#163C3A" />
-      <circle cx="18" cy="18" r="11" stroke="#FAF8F3" strokeWidth="1.5" />
-      <path d="M18 8.5L21.2 18L18 27.5L14.8 18L18 8.5Z" fill="#C46B48" />
-      <path d="M18 8.5L21.2 18H14.8L18 8.5Z" fill="#a1f1ea" />
-      <circle cx="18" cy="18" r="2" fill="#FAF8F3" />
+      <rect width="36" height="36" rx="8" fill="#0284C7" />
+      <circle cx="18" cy="18" r="11" stroke="#FAFAF7" strokeWidth="1.5" />
+      <path d="M18 8.5L21.2 18L18 27.5L14.8 18L18 8.5Z" fill="#F59E0B" />
+      <path d="M18 8.5L21.2 18H14.8L18 8.5Z" fill="#E0F2FE" />
+      <circle cx="18" cy="18" r="2" fill="#FAFAF7" />
     </svg>
   );
 }
@@ -26,7 +26,7 @@ function CompassBrandMark({ className = "w-8 h-8" }) {
 const NAV_ITEMS = [
   { to: "/", label: "Home", end: true },
   { to: "/discover", label: "Explore" },
-  { to: "/planner", label: "Trip Planner" },
+  { to: "/planner", label: "Plan a Trip" },
   { to: "/services", label: "Local Services" },
 ];
 
@@ -105,7 +105,7 @@ export function Layout({ children }) {
                     : "text-on-surface-variant hover:text-primary border-transparent"
                 )}
               >
-                Current Itinerary
+                My Trip
               </Link>
             ) : (
               <button
@@ -118,7 +118,7 @@ export function Layout({ children }) {
                     : "text-on-surface-variant hover:text-primary border-transparent"
                 )}
               >
-                Saved Trips
+                My Trips
               </button>
             )}
           </nav>
@@ -132,7 +132,7 @@ export function Layout({ children }) {
               className="inline-flex items-center gap-2 h-11 px-3.5 rounded-md bg-surface-container-lowest border border-primary/15 text-primary hover:bg-surface-container-low transition-colors text-label-md"
             >
               <Bookmark className="w-4 h-4 text-secondary" strokeWidth={1.75} aria-hidden="true" />
-              <span className="hidden sm:inline">Saved</span>
+              <span className="hidden sm:inline">My Trips</span>
               <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded bg-surface-container text-primary text-[11px] font-bold tabular-nums">
                 {savedTrips.length}
               </span>
@@ -140,7 +140,7 @@ export function Layout({ children }) {
 
             <Link
               to="/planner"
-              className="hidden sm:inline-flex items-center justify-center h-11 px-5 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors"
+              className="hidden sm:inline-flex items-center justify-center h-11 px-5 rounded-md bg-primary text-on-primary text-label-lg hover:bg-primary-hover transition-colors font-semibold shadow-sm"
             >
               Plan My Trip
             </Link>
@@ -228,7 +228,7 @@ export function Layout({ children }) {
                 </span>
               </Link>
               <p className="text-body-sm text-on-surface-variant leading-relaxed max-w-md">
-                Explore Sri Lanka. Your Way. Field-grounded accessibility intelligence across Sri Lanka's eastern coast, ancient capitals, and hill country—separating confirmed facilities from unknown conditions before you travel.
+                Explore Sri Lanka. Your Way. A simple, accessible travel companion helping you find places you love and plan trips that suit your needs.
               </p>
             </div>
 

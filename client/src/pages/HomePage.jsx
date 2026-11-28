@@ -91,11 +91,11 @@ export function HomePage() {
               </p>
 
               <h1 className="font-serif text-display-lg-mobile md:text-display-lg text-primary tracking-tight">
-                Sri Lanka, Planned Around How You Actually Move
+                Discover Sri Lanka, Your Way.
               </h1>
 
               <p className="text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
-                From the calm shallow bays of Pasikudah to the flat monument avenues of Polonnaruwa, CeylonCompass screens every stop against your physical, sensory, and transit realities—separating confirmed access from unknown terrain before you set out.
+                Find places you love and plan a trip that suits your needs. Discover Sri Lanka's beautiful beaches, ancient heritage, and highlands with clear accessibility information.
               </p>
 
               {/* Search & Step-Free Entry Bar */}
@@ -106,7 +106,7 @@ export function HomePage() {
                 <div className="flex flex-col sm:flex-row gap-2.5">
                   <div className="relative flex-1">
                     <label htmlFor="home-destination-search" className="sr-only">
-                      Search Sri Lanka destinations
+                      Search places in Sri Lanka
                     </label>
                     <Search
                       className="w-5 h-5 text-outline absolute left-3.5 top-1/2 -translate-y-1/2"
@@ -115,18 +115,19 @@ export function HomePage() {
                     />
                     <input
                       id="home-destination-search"
+                      name="q"
                       type="search"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      placeholder="Pasikudah, Batticaloa Fort, Polonnaruwa, Ella…"
+                      placeholder="Search places... e.g. Pasikudah, Polonnaruwa, Ella"
                       className="w-full h-12 pl-11 pr-4 rounded-md bg-ivory border border-primary/15 text-body-md text-primary placeholder:text-outline focus:border-lagoon"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="h-12 px-6 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors inline-flex items-center justify-center gap-2 shrink-0"
+                    className="h-12 px-6 rounded-md bg-primary text-on-primary text-label-lg hover:bg-primary-hover transition-colors inline-flex items-center justify-center gap-2 shrink-0 font-semibold shadow-sm"
                   >
-                    <span>Screen Destinations</span>
+                    <span>Search Places</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -139,14 +140,12 @@ export function HomePage() {
                       onChange={(e) => setQuickStepFree(e.target.checked)}
                       className="w-4 h-4 rounded accent-primary-container"
                     />
-                    <span>Require confirmed step-free / wheelchair entry</span>
+                    <span>I need step-free or wheelchair access</span>
                   </label>
                   <span className="text-label-md text-on-surface-variant tabular-nums">
                     {health?.dataset
-                      ? `${health.dataset.destinationsCount} audited sites · ${health.dataset.servicesCount} support services`
-                      : loading
-                        ? "Connecting to catalogue…"
-                        : `${destinations.length} audited sites`}
+                      ? `${health.dataset.destinationsCount} destinations · ${health.dataset.servicesCount} local services`
+                      : `${destinations.length || 10} destinations`}
                   </span>
                 </div>
               </form>
@@ -155,24 +154,24 @@ export function HomePage() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   to="/planner"
-                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-md bg-primary text-on-primary text-label-lg hover:bg-primary-container transition-colors"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-md bg-primary text-on-primary text-label-lg hover:bg-primary-hover transition-colors font-semibold shadow-sm"
                 >
-                  <span>Plan a Tailored Trip</span>
-                  <ArrowRight className="w-4 h-4 text-secondary-fixed" aria-hidden="true" />
+                  <span>Plan My Trip</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
 
                 <Link
                   to="/discover"
                   className="inline-flex items-center justify-center h-12 px-5 rounded-md bg-surface-container-lowest text-primary border border-primary/20 text-label-lg hover:bg-surface-container transition-colors"
                 >
-                  Explore All Sites
+                  Explore Places
                 </Link>
 
                 <Link
                   to="/services"
                   className="inline-flex items-center gap-1.5 h-12 px-3 text-label-lg text-secondary hover:text-primary transition-colors"
                 >
-                  <span>Local Services Directory</span>
+                  <span>Local Services</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -186,11 +185,11 @@ export function HomePage() {
                   name="Pasikudah Beach & Coastal Promenade"
                   loading="eager"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/15 to-transparent" />
+                <div className="absolute inset-0 bg-black/40" />
                 <div className="absolute top-3.5 left-3.5">
-                  <span className="px-2.5 py-1 rounded-md bg-surface-container-lowest/95 text-[#14533B] text-label-caps uppercase tracking-wider inline-flex items-center gap-1.5">
+                  <span className="px-2.5 py-1 rounded-md bg-surface-container-lowest/95 text-[#047857] text-label-caps uppercase tracking-wider inline-flex items-center gap-1.5 font-semibold">
                     <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                    5/6 Access Features Confirmed
+                    Wheelchair Accessible
                   </span>
                 </div>
                 <figcaption className="absolute bottom-3.5 left-4 right-4 text-on-primary flex items-end justify-between gap-3">
@@ -204,9 +203,9 @@ export function HomePage() {
                   </div>
                   <Link
                     to="/destinations/pasikudah-beach"
-                    className="shrink-0 px-3.5 py-2 rounded-md bg-ivory text-primary text-label-md hover:bg-surface-container-lowest transition-colors"
+                    className="shrink-0 px-3.5 py-2 rounded-md bg-ivory text-primary text-label-md hover:bg-surface-container-lowest transition-colors font-semibold"
                   >
-                    Audit Dossier
+                    View Place
                   </Link>
                 </figcaption>
               </figure>
@@ -220,7 +219,7 @@ export function HomePage() {
                     destinationId="polonnaruwa-ancient-city"
                     name="Ancient City of Polonnaruwa"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-black/40" />
                   <div className="absolute bottom-2.5 left-3 right-3 text-on-primary">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-secondary-fixed block">
                       UNESCO Capital
@@ -239,7 +238,7 @@ export function HomePage() {
                     destinationId="ella-nine-arch-town"
                     name="Ella Town & Nine Arch Viewpoints"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-black/40" />
                   <div className="absolute bottom-2.5 left-3 right-3 text-on-primary">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-sand block">
                       Uva Highlands
@@ -263,7 +262,7 @@ export function HomePage() {
               <Bookmark className="w-5 h-5 text-secondary shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-label-caps uppercase text-secondary">
-                  Saved Journey Ready
+                  Your Saved Trip
                 </p>
                 <p className="font-serif text-headline-sm text-primary truncate">
                   {savedTrips[0].title}
@@ -282,7 +281,7 @@ export function HomePage() {
                 to={`/itineraries/${savedTrips[0].id}`}
                 className="h-10 px-4 rounded-md bg-primary-container text-on-primary text-label-md hover:bg-primary transition-colors inline-flex items-center gap-1.5"
               >
-                <span>Open Itinerary</span>
+                <span>View Trip</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
@@ -290,22 +289,22 @@ export function HomePage() {
         </section>
       )}
 
-      {/* Asymmetric Editorial Feature: Audited Destinations */}
+      {/* Featured Destinations */}
       <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-14 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-primary/10">
           <div>
             <p className="text-label-caps uppercase text-secondary tracking-widest">
-              Field Dossiers
+              Featured Places
             </p>
             <h2 className="font-serif text-headline-lg-mobile md:text-headline-lg text-primary mt-1">
-              Selected Sri Lankan Sites &amp; Access Realities
+              Popular Destinations Across Sri Lanka
             </h2>
           </div>
           <Link
             to="/discover"
             className="inline-flex items-center gap-1.5 text-label-lg text-secondary hover:text-primary font-semibold"
           >
-            <span>Compare all {destinations.length || 10} sites in CompassMatch</span>
+            <span>Explore all {destinations.length || 10} places</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
@@ -344,14 +343,14 @@ export function HomePage() {
                 <div>
                   <Link
                     to={`/destinations/${leadDestination.id}`}
-                    aria-label={`View audit dossier for ${leadDestination.name}`}
+                    aria-label={`View details for ${leadDestination.name}`}
                     className="relative aspect-[16/10] bg-surface-container overflow-hidden block"
                   >
                     <DestinationImage
                       destinationId={leadDestination.id}
                       name={leadDestination.name}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-black/40" />
                     <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-on-primary text-label-md">
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-secondary-fixed" aria-hidden="true" />
@@ -400,20 +399,20 @@ export function HomePage() {
                         (k) => leadDestination.accessibility?.[k] === "confirmed"
                       ).length
                     }
-                    /6 facilities confirmed on record
+                    /6 facilities available
                   </span>
                   <Link
                     to={`/destinations/${leadDestination.id}`}
                     className="text-secondary hover:text-primary font-semibold inline-flex items-center gap-1"
                   >
-                    <span>Read Dossier</span>
+                    <span>View Place</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               </article>
             )}
 
-            {/* Companion Dossier Stack (6 cols — contrasts step-free, unknown, and coastal sites) */}
+            {/* Companion Places Stack */}
             <div className="lg:col-span-6 flex flex-col justify-between gap-4">
               {companionDestinations.map((dest) => {
                 const confirmedCount = ACCESSIBILITY_KEYS.filter(
@@ -428,7 +427,7 @@ export function HomePage() {
                   >
                     <Link
                       to={`/destinations/${dest.id}`}
-                      aria-label={`View audit dossier for ${dest.name}`}
+                      aria-label={`View details for ${dest.name}`}
                       className="sm:col-span-4 relative aspect-[16/10] sm:aspect-auto bg-surface-container block overflow-hidden"
                     >
                       <DestinationImage destinationId={dest.id} name={dest.name} />
@@ -533,42 +532,42 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Three-Column Verification Principles + Editorial Closing Banner */}
+      {/* Three Easy Steps + Friendly Closing Banner */}
       <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-14 space-y-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="space-y-2 border-t-2 border-primary pt-4">
-            <span className="text-label-caps uppercase tracking-widest text-secondary">
-              01 · Hard Accessibility Gate
+            <span className="text-label-caps uppercase tracking-widest text-secondary font-semibold">
+              Step 01
             </span>
             <h2 className="font-serif text-headline-sm text-primary">
-              Safety Before Suitability Score
+              Choose What You Love
             </h2>
             <p className="text-body-sm text-on-surface-variant leading-relaxed">
-              If a required facility such as step-free entry or an accessible restroom is unavailable, CompassMatch isolates the site under Incompatible—even if its scenery or budget score is high.
+              Explore calm beaches, ancient temples, wildlife safaris, and cool mountain towns across Sri Lanka.
             </p>
           </div>
 
           <div className="space-y-2 border-t-2 border-primary pt-4">
-            <span className="text-label-caps uppercase tracking-widest text-secondary">
-              02 · Honest Provenance
+            <span className="text-label-caps uppercase tracking-widest text-secondary font-semibold">
+              Step 02
             </span>
             <h2 className="font-serif text-headline-sm text-primary">
-              Unknown Is Never Reported as Confirmed
+              Set Your Travel Needs
             </h2>
             <p className="text-body-sm text-on-surface-variant leading-relaxed">
-              Unchecked facilities are explicitly flagged for local confirmation, and simulated demonstration scenarios are badged separately from official public references.
+              Tell us your budget, how you like to travel, and whether you need step-free paths, ramps, or quiet spaces.
             </p>
           </div>
 
           <div className="space-y-2 border-t-2 border-primary pt-4">
-            <span className="text-label-caps uppercase tracking-widest text-secondary">
-              03 · Adaptive Re-Routing
+            <span className="text-label-caps uppercase tracking-widest text-secondary font-semibold">
+              Step 03
             </span>
             <h2 className="font-serif text-headline-sm text-primary">
-              Smart Trip Rescue When Plans Shift
+              Get Your Trip Plan
             </h2>
             <p className="text-body-sm text-on-surface-variant leading-relaxed">
-              Update your mobility needs, budget tier, transport mode, or trip length at any point to re-screen your itinerary and inspect a clear What Changed &amp; Why ledger.
+              Enjoy a day-by-day travel plan made for your pace. Save it to your phone or adjust your plans anytime.
             </p>
           </div>
         </div>
@@ -576,28 +575,28 @@ export function HomePage() {
         <div className="p-7 md:p-9 rounded-xl bg-primary-container text-on-primary flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-label-caps uppercase tracking-widest text-secondary-fixed">
-              Start Planning
+              Start Your Journey
             </p>
             <h2 className="font-serif text-headline-lg-mobile md:text-headline-lg text-on-primary">
-              Build Your Sri Lanka Itinerary With CompassMatch
+              Plan Your Sri Lanka Trip Today
             </h2>
             <p className="text-body-sm text-on-primary/85 leading-relaxed">
-              Set your duration, daily budget, transit preference, and required accessibility gates. Generates with Google Gemini when configured, with automatic deterministic fallback.
+              Answer a few simple questions to create an itinerary tailored to you and your travel companions.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               to="/planner"
-              className="h-12 px-6 rounded-md bg-terracotta text-white text-label-lg hover:bg-terracotta-dark transition-colors inline-flex items-center gap-2"
+              className="h-12 px-6 rounded-md bg-terracotta text-white text-label-lg hover:bg-terracotta-dark transition-colors inline-flex items-center gap-2 font-semibold"
             >
-              <span>Open Trip Planner</span>
+              <span>Plan My Trip</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
             <Link
               to="/discover"
-              className="h-12 px-5 rounded-md bg-white/10 text-on-primary border border-white/25 text-label-lg hover:bg-white/15 transition-colors inline-flex items-center"
+              className="h-12 px-5 rounded-md bg-white/10 text-on-primary border border-white/25 text-label-lg hover:bg-white/15 transition-colors inline-flex items-center font-semibold"
             >
-              Browse Explorer
+              Explore Places
             </Link>
           </div>
         </div>
