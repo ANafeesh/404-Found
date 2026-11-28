@@ -2,10 +2,19 @@
   "name": "ceyloncompass",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "CeylonCompass — AI-Powered Accessible Tourism Companion (Explore Sri Lanka. Your Way.)",
   "scripts": {
+    "build": "npm --prefix client run build",
     "dev:server": "npm --prefix server run dev",
     "start:server": "npm --prefix server start",
     "test:server": "npm --prefix server test"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "zod": "^3.25.76"
   }
 }
