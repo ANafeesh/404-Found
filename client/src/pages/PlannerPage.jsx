@@ -32,7 +32,7 @@ const DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
 
 export function PlannerPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     savedTrips,
     upsertSavedTrip,
@@ -40,19 +40,24 @@ export function PlannerPage() {
     toggleSelectedDestination,
     clearSelectedDestinations,
     openDrawer,
+    travellerProfile,
+    updateTravellerProfile,
   } = useTrips();
 
-  // Form state matching TravellerProfileSchema in API_CONTRACT.md
-  const [preferredRegion, setPreferredRegion] = useState("Eastern Province");
-  const [days, setDays] = useState(3);
-  const [requiredAccessibility, setRequiredAccessibility] = useState([
-    "stepFreeAccess",
-    "wheelchairRestroom",
-  ]);
-  const [interests, setInterests] = useState(["beach", "heritage"]);
-  const [preferredTransport, setPreferredTransport] =
-    useState("accessible_van");
-  const [budgetTier, setBudgetTier] = useState("moderate");
+  // Shared traveller preferences synchronized across Discovery, Planner, and Itinerary views
+  const preferredRegion = travellerProfile.preferredRegion || "";
+  const days = travellerProfile.days || 3;
+  const requiredAccessibility = travellerProfile.requiredAccessibility || [];
+  const interests = travellerProfile.interests || [];
+  const preferredTransport = travellerProfile.preferredTransport || "accessible_van";
+  const budgetTier = travellerProfile.budgetTier || "moderate";
+
+  const setPreferredRegion = (val) => updateTravellerProfile({ preferredRegion: val });
+  const setDays = (val) => updateTravellerProfile({ days: val });
+  const setPreferredTransport = (val) =>
+    updateTravellerProfile({ preferredTransport: val });
+  const setBudgetTier = (val) => updateTravellerProfile({ budgetTier: val });
+
   const [customTitle, setCustomTitle] = useState("");
   const [saveOnGenerate, setSaveOnGenerate] = useState(true);
   const [preferFallback, setPreferFallback] = useState(false);
@@ -66,13 +71,17 @@ export function PlannerPage() {
   const [validationError, setValidationError] = useState(null);
   const [submitError, setSubmitError] = useState(null);
 
-  // Pre-include destination if navigated from /destinations/:id?include=...
+  // Pre-include destination once if navigated from /destinations/:id?include=...
   useEffect(() => {
     const inc = searchParams.get("include");
-    if (inc && !selectedDestinationIds.includes(inc)) {
+    if (!inc) return;
+    if (!selectedDestinationIds.includes(inc)) {
       toggleSelectedDestination(inc);
     }
-  }, [searchParams, selectedDestinationIds, toggleSelectedDestination]);
+    const next = new URLSearchParams(searchParams);
+    next.delete("include");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams, selectedDestinationIds, toggleSelectedDestination]);
 
   // Debounced live CompassMatch calculation for the right-hand "Live Match Vector" rail
   useEffect(() => {
@@ -110,15 +119,27 @@ export function PlannerPage() {
   ]);
 
   const toggleAccessibility = (key) => {
-    setRequiredAccessibility((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    );
+    updateTravellerProfile((prev) => {
+      const list = prev.requiredAccessibility || [];
+      return {
+        ...prev,
+        requiredAccessibility: list.includes(key)
+          ? list.filter((k) => k !== key)
+          : [...list, key],
+      };
+    });
   };
 
   const toggleInterest = (val) => {
-    setInterests((prev) =>
-      prev.includes(val) ? prev.filter((v) => v !== val) : [...prev, val]
-    );
+    updateTravellerProfile((prev) => {
+      const list = prev.interests || [];
+      return {
+        ...prev,
+        interests: list.includes(val)
+          ? list.filter((v) => v !== val)
+          : [...list, val],
+      };
+    });
   };
 
   const handleSubmit = async (e) => {

@@ -27,6 +27,7 @@ export function HomePage() {
   const [destinations, setDestinations] = useState([]);
   const [health, setHealth] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [quickStepFree, setQuickStepFree] = useState(true);
 
@@ -37,6 +38,10 @@ export function HomePage() {
         if (!active) return;
         if (destRes.status === "fulfilled") {
           setDestinations(destRes.value.destinations || []);
+        } else {
+          setLoadError(
+            destRes.reason?.message || "Unable to load Sri Lanka destination catalogue."
+          );
         }
         if (healthRes.status === "fulfilled") {
           setHealth(healthRes.value);
@@ -126,8 +131,11 @@ export function HomePage() {
                     <span>Prioritize confirmed step-free / wheelchair entry</span>
                   </label>
                   <span className="text-label-md text-secondary tabular-nums">
-                    {health?.dataset?.destinationsCount || destinations.length || 10} Destinations •{" "}
-                    {health?.dataset?.servicesCount || 15} Local Services
+                    {health?.dataset
+                      ? `${health.dataset.destinationsCount} Destinations • ${health.dataset.servicesCount} Local Services`
+                      : loading
+                        ? "Connecting to CeylonCompass API..."
+                        : `${destinations.length} Destinations`}
                   </span>
                 </div>
               </form>
@@ -303,6 +311,10 @@ export function HomePage() {
                 className="h-80 rounded-xl bg-surface-container-lowest border border-primary/10 animate-pulse"
               />
             ))}
+          </div>
+        ) : loadError ? (
+          <div className="p-6 rounded-xl bg-error-container/40 border border-error/25 text-on-error-container text-body-sm">
+            {loadError}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

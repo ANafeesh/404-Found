@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFallbackImageDataUri, getDestinationImage } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,10 @@ export function DestinationImage({
   const meta = getDestinationImage(destinationId);
   const initialSrc = src || meta.url;
   const [imgSrc, setImgSrc] = useState(initialSrc);
+
+  useEffect(() => {
+    setImgSrc(initialSrc);
+  }, [initialSrc]);
 
   return (
     <img

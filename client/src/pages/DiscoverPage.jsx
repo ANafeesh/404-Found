@@ -49,28 +49,53 @@ const REGION_OPTIONS = [
 export function DiscoverPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { selectedDestinationIds, toggleSelectedDestination } = useTrips();
+  const {
+    selectedDestinationIds,
+    toggleSelectedDestination,
+    travellerProfile,
+    updateTravellerProfile,
+    resetTravellerProfile,
+  } = useTrips();
 
-  // Filter state initialized from URL params if provided
+  // Sync URL query params into shared traveller profile when explicitly navigated with filters
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
-  const [preferredRegion, setPreferredRegion] = useState(
-    searchParams.get("region") || ""
-  );
-  const [selectedCategories, setSelectedCategories] = useState(() => {
-    const cat = searchParams.get("category");
-    return cat ? cat.split(",").filter(Boolean) : [];
-  });
-  const [budgetTier, setBudgetTier] = useState(
-    searchParams.get("budgetTier") || "moderate"
-  );
-  const [preferredTransport, setPreferredTransport] = useState(
-    searchParams.get("transport") || "accessible_van"
-  );
-  const [requiredAccessibility, setRequiredAccessibility] = useState(() => {
-    const acc = searchParams.get("access");
-    if (acc) return acc.split(",").filter((k) => ACCESSIBILITY_KEYS.includes(k));
-    return ["stepFreeAccess"];
-  });
+
+  useEffect(() => {
+    const qParam = searchParams.get("q");
+    if (qParam !== null) setSearchQuery(qParam);
+
+    const patch = {};
+    const regParam = searchParams.get("region");
+    const catParam = searchParams.get("category");
+    const budgetParam = searchParams.get("budgetTier");
+    const transportParam = searchParams.get("transport");
+    const accessParam = searchParams.get("access");
+
+    if (regParam !== null) patch.preferredRegion = regParam;
+    if (catParam !== null) patch.interests = catParam.split(",").filter(Boolean);
+    if (budgetParam !== null) patch.budgetTier = budgetParam;
+    if (transportParam !== null) patch.preferredTransport = transportParam;
+    if (accessParam !== null) {
+      patch.requiredAccessibility = accessParam
+        .split(",")
+        .filter((k) => ACCESSIBILITY_KEYS.includes(k));
+    }
+
+    if (Object.keys(patch).length > 0) {
+      updateTravellerProfile(patch);
+    }
+  }, [searchParams, updateTravellerProfile]);
+
+  const preferredRegion = travellerProfile.preferredRegion || "";
+  const selectedCategories = travellerProfile.interests || [];
+  const budgetTier = travellerProfile.budgetTier || "moderate";
+  const preferredTransport = travellerProfile.preferredTransport || "accessible_van";
+  const requiredAccessibility = travellerProfile.requiredAccessibility || [];
+
+  const setPreferredRegion = (val) => updateTravellerProfile({ preferredRegion: val });
+  const setBudgetTier = (val) => updateTravellerProfile({ budgetTier: val });
+  const setPreferredTransport = (val) =>
+    updateTravellerProfile({ preferredTransport: val });
 
   const [matchResponse, setMatchResponse] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -83,7 +108,7 @@ export function DiscoverPage() {
     setError(null);
     try {
       const profile = {
-        days: 3,
+        days: travellerProfile.days || 3,
         budgetTier,
         interests: selectedCategories,
         preferredTransport,
@@ -98,6 +123,7 @@ export function DiscoverPage() {
       setLoading(false);
     }
   }, [
+    travellerProfile.days,
     budgetTier,
     selectedCategories,
     preferredTransport,
@@ -110,24 +136,32 @@ export function DiscoverPage() {
   }, [runMatch]);
 
   const toggleAccessibility = (key) => {
-    setRequiredAccessibility((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    );
+    updateTravellerProfile((prev) => {
+      const list = prev.requiredAccessibility || [];
+      return {
+        ...prev,
+        requiredAccessibility: list.includes(key)
+          ? list.filter((k) => k !== key)
+          : [...list, key],
+      };
+    });
   };
 
   const toggleCategory = (cat) => {
-    setSelectedCategories((prev) =>
-      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
-    );
+    updateTravellerProfile((prev) => {
+      const list = prev.interests || [];
+      return {
+        ...prev,
+        interests: list.includes(cat)
+          ? list.filter((c) => c !== cat)
+          : [...list, cat],
+      };
+    });
   };
 
   const resetAllFilters = () => {
     setSearchQuery("");
-    setPreferredRegion("");
-    setSelectedCategories([]);
-    setBudgetTier("moderate");
-    setPreferredTransport("tuktuk");
-    setRequiredAccessibility([]);
+    resetTravellerProfile();
     setSearchParams({});
   };
 
@@ -549,15 +583,6 @@ export function DiscoverPage() {
                 >
                   Retry
                 </button>
-              </div>
-            )}
-
-            {matchResponse?._offlineFixture && (
-              <div className="mb-6 p-3.5 rounded-xl bg-caution-tint border border-caution/25 text-caution text-body-sm flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>
-                  Offline fixture mode active — backend server unreachable. Start the API server on port 5000 for live matching.
-                </span>
               </div>
             )}
 
