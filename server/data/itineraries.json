@@ -1,3 +1,387 @@
 {
-  "itineraries": []
+  "itineraries": [
+    {
+      "id": "itin-7263c760",
+      "title": "Eastern Province Beach and Coastal Heritage Itinerary",
+      "createdAt": "2026-11-28T05:58:58.149Z",
+      "updatedAt": "2026-11-28T06:03:09.882Z",
+      "mode": "ai",
+      "modelUsed": "gemini-3.5-flash-lite",
+      "profileSnapshot": {
+        "days": 2,
+        "budgetTier": "budget",
+        "interests": [
+          "beach",
+          "heritage"
+        ],
+        "preferredTransport": "accessible_van",
+        "requiredAccessibility": [
+          "stepFreeAccess",
+          "wheelchairRestroom"
+        ],
+        "preferredRegion": "Eastern Province"
+      },
+      "days": [
+        {
+          "dayNumber": 1,
+          "regionFocus": "Batticaloa",
+          "theme": "Lagoon Heritage and Waterfront",
+          "stops": [
+            {
+              "destinationId": "batticaloa-fort-lagoon",
+              "destinationName": "Batticaloa Fort & Lagoon Waterfront",
+              "region": "Eastern Province",
+              "timeSlot": "morning",
+              "suggestedActivities": [
+                "Explore historic Dutch-era rampart walls",
+                "Stroll along the level waterfront road overlooking Batticaloa Lagoon"
+              ],
+              "transportOption": "accessible_van",
+              "estimatedCostRangeLKR": "LKR 1,000 – 4,500 (approximate)",
+              "accessibilityConsiderations": [
+                "Step-free / wheelchair entry: confirmed",
+                "Wheelchair-accessible restroom: confirmed",
+                "Demo scenario: models paved lagoon promenade and municipal accessible restroom access; interior historic masonry walls may still have uneven surfaces."
+              ],
+              "uncertaintyFlags": [
+                "Simulated demo scenario — confirm real-world accessibility before travel",
+                "Unknown attributes: Tactile or audio visitor guides"
+              ],
+              "explanation": "Provides a budget-friendly heritage and culture experience with confirmed step-free access and wheelchair-accessible restrooms.",
+              "nearbyServiceIds": [
+                "svc-pasikudah-van",
+                "svc-batticaloa-tuktuk",
+                "svc-batticaloa-hospital",
+                "svc-batticaloa-cafe"
+              ],
+              "dataVerificationStatus": "simulated_demo",
+              "sources": [
+                {
+                  "label": "Batticaloa Fort Reference (Wikipedia)",
+                  "url": "https://en.wikipedia.org/wiki/Batticaloa_Fort"
+                },
+                {
+                  "label": "Sri Lanka Tourism Official Portal",
+                  "url": "https://www.srilanka.travel/"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dayNumber": 2,
+          "regionFocus": "Pasikudah",
+          "theme": "Coastal Relaxation",
+          "stops": [
+            {
+              "destinationId": "pasikudah-beach",
+              "destinationName": "Pasikudah Beach & Coastal Promenade",
+              "region": "Eastern Province",
+              "timeSlot": "morning",
+              "suggestedActivities": [
+                "Enjoy calm shallow bay wading",
+                "Walk along the flat coastal resort zone and paved walkways"
+              ],
+              "transportOption": "accessible_van",
+              "estimatedCostRangeLKR": "LKR 2,500 – 9,500 (approximate)",
+              "accessibilityConsiderations": [
+                "Step-free / wheelchair entry: confirmed",
+                "Wheelchair-accessible restroom: confirmed",
+                "Demo scenario: models step-free coastal resort promenade access and accessible restroom availability; verify specific resort facilities before arrival."
+              ],
+              "uncertaintyFlags": [
+                "Simulated demo scenario — confirm real-world accessibility before travel",
+                "Unknown attributes: Tactile or audio visitor guides"
+              ],
+              "explanation": "Delivers the requested beach interest with confirmed step-free access and accessible public beach zones within the Eastern Province.",
+              "nearbyServiceIds": [
+                "svc-pasikudah-van",
+                "svc-pasikudah-reststop",
+                "svc-batticaloa-hospital"
+              ],
+              "dataVerificationStatus": "simulated_demo",
+              "sources": [
+                {
+                  "label": "Sri Lanka Tourism Development Authority (SLTDA)",
+                  "url": "https://www.srilanka.travel/"
+                },
+                {
+                  "label": "Pasikudah Geographic Reference (Wikipedia)",
+                  "url": "https://en.wikipedia.org/wiki/Pasikudah"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unverifiedAlternatives": [
+        {
+          "destinationId": "deegavapi-stupa",
+          "destinationName": "Deegavapi Raja Maha Viharaya Precinct",
+          "region": "Eastern Province",
+          "matchScore": 51,
+          "unknownAttributes": [
+            "stepFreeAccess",
+            "wheelchairRestroom"
+          ],
+          "warnings": [
+            "Required facility status is unknown: Step-free / wheelchair entry",
+            "Required facility status is unknown: Wheelchair-accessible restroom",
+            "Dedicated accessible van access is unconfirmed; verify vehicle drop-off space locally"
+          ]
+        },
+        {
+          "destinationId": "arugam-bay-point",
+          "destinationName": "Arugam Bay & Pottuvil Lagoon",
+          "region": "Eastern Province",
+          "matchScore": 36,
+          "unknownAttributes": [
+            "stepFreeAccess",
+            "wheelchairRestroom"
+          ],
+          "warnings": [
+            "Required facility status is unknown: Step-free / wheelchair entry",
+            "Required facility status is unknown: Wheelchair-accessible restroom",
+            "Approximate costs fall in the moderate tier, above your budget preference",
+            "Dedicated accessible van access is unconfirmed; verify vehicle drop-off space locally"
+          ]
+        }
+      ],
+      "overallExplanation": "The itinerary has been shortened to 2 days and adjusted to fit a budget-friendly tier by focusing on accessible public waterfronts and heritage sites in the Eastern Province. It maintains all required accessibility attributes such as step-free access and wheelchair-accessible restrooms using compatible candidates.",
+      "disclaimers": [
+        "Approximate LKR cost ranges, accessibility statuses, and source links are injected directly from CeylonCompass dataset records.",
+        "Verify current opening hours, transport schedules, and specific venue accessibility prior to travel."
+      ],
+      "rescueHistory": [
+        {
+          "timestamp": "2026-11-28T06:03:09.882Z",
+          "reason": "Reduced travel budget and shorter schedule needed.",
+          "mode": "ai",
+          "whatChanged": [
+            "Added Batticaloa Fort & Lagoon Waterfront (CompassMatch score 80/100, Eastern Province).",
+            "Adjusted itinerary duration from 3 day(s) to 2 day(s).",
+            "Updated budget target from moderate to budget."
+          ],
+          "whyChanged": "Reduced trip duration from 3 days to 2 days, adjusted the budget tier to fit lower-cost activities, and integrated both beach and heritage interests within the Eastern Province. (Smart Trip Rescue re-evaluated all destinations for \"Reduced travel budget and shorter schedule needed.\". Existing compatible stops were preserved. 1 suitable alternative(s) were added.)",
+          "removedDestinationIds": [],
+          "addedDestinationIds": [
+            "batticaloa-fort-lagoon"
+          ],
+          "keptDestinationIds": [
+            "pasikudah-beach"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "itin-4e21e44b",
+      "title": "3-Day Accessible Eastern Province Plan",
+      "createdAt": "2026-11-28T05:50:45.711Z",
+      "updatedAt": "2026-11-28T05:51:32.856Z",
+      "mode": "ai",
+      "modelUsed": "gemini-3.5-flash-lite",
+      "profileSnapshot": {
+        "days": 3,
+        "budgetTier": "moderate",
+        "interests": [
+          "beach",
+          "heritage"
+        ],
+        "preferredTransport": "accessible_van",
+        "requiredAccessibility": [
+          "stepFreeAccess",
+          "wheelchairRestroom"
+        ],
+        "preferredRegion": "Eastern-Uva Border"
+      },
+      "days": [
+        {
+          "dayNumber": 1,
+          "regionFocus": "Eastern Province",
+          "theme": "Coastal Relaxation",
+          "stops": [
+            {
+              "destinationId": "pasikudah-beach",
+              "destinationName": "Pasikudah Beach & Coastal Promenade",
+              "region": "Eastern Province",
+              "timeSlot": "morning",
+              "suggestedActivities": [
+                "Enjoy calm shallow bay waters",
+                "Stroll along flat coastal resort promenade with confirmed step-free access"
+              ],
+              "transportOption": "accessible_van",
+              "estimatedCostRangeLKR": "LKR 2,500 – 9,500 (approximate)",
+              "accessibilityConsiderations": [
+                "Step-free / wheelchair entry: confirmed",
+                "Wheelchair-accessible restroom: confirmed",
+                "Demo scenario: models step-free coastal resort promenade access and accessible restroom availability; verify specific resort facilities before arrival."
+              ],
+              "uncertaintyFlags": [
+                "Simulated demo scenario — confirm real-world accessibility before travel",
+                "Unknown attributes: Tactile or audio visitor guides"
+              ],
+              "explanation": "Provides confirmed step-free entry and wheelchair-accessible restrooms along the coastal promenade.",
+              "nearbyServiceIds": [
+                "svc-pasikudah-van",
+                "svc-pasikudah-reststop",
+                "svc-batticaloa-hospital"
+              ],
+              "dataVerificationStatus": "simulated_demo",
+              "sources": [
+                {
+                  "label": "Sri Lanka Tourism Development Authority (SLTDA)",
+                  "url": "https://www.srilanka.travel/"
+                },
+                {
+                  "label": "Pasikudah Geographic Reference (Wikipedia)",
+                  "url": "https://en.wikipedia.org/wiki/Pasikudah"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dayNumber": 2,
+          "regionFocus": "Eastern Province",
+          "theme": "Lagoon Heritage",
+          "stops": [
+            {
+              "destinationId": "batticaloa-fort-lagoon",
+              "destinationName": "Batticaloa Fort & Lagoon Waterfront",
+              "region": "Eastern Province",
+              "timeSlot": "afternoon",
+              "suggestedActivities": [
+                "Explore Dutch-era rampart walls",
+                "Scenic level stroll along the Batticaloa Lagoon waterfront"
+              ],
+              "transportOption": "accessible_van",
+              "estimatedCostRangeLKR": "LKR 1,000 – 4,500 (approximate)",
+              "accessibilityConsiderations": [
+                "Step-free / wheelchair entry: confirmed",
+                "Wheelchair-accessible restroom: confirmed",
+                "Demo scenario: models paved lagoon promenade and municipal accessible restroom access; interior historic masonry walls may still have uneven surfaces."
+              ],
+              "uncertaintyFlags": [
+                "Simulated demo scenario — confirm real-world accessibility before travel",
+                "Unknown attributes: Tactile or audio visitor guides"
+              ],
+              "explanation": "Features verified step-free paths, accessible restrooms, and level terrain ideal for slow exploration.",
+              "nearbyServiceIds": [
+                "svc-pasikudah-van",
+                "svc-batticaloa-tuktuk",
+                "svc-batticaloa-hospital",
+                "svc-batticaloa-cafe"
+              ],
+              "dataVerificationStatus": "simulated_demo",
+              "sources": [
+                {
+                  "label": "Batticaloa Fort Reference (Wikipedia)",
+                  "url": "https://en.wikipedia.org/wiki/Batticaloa_Fort"
+                },
+                {
+                  "label": "Sri Lanka Tourism Official Portal",
+                  "url": "https://www.srilanka.travel/"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dayNumber": 3,
+          "regionFocus": "North Central Province",
+          "theme": "Ancient Ruins",
+          "stops": [
+            {
+              "destinationId": "polonnaruwa-ancient-city",
+              "destinationName": "Ancient City of Polonnaruwa (UNESCO)",
+              "region": "North Central Province",
+              "timeSlot": "morning",
+              "suggestedActivities": [
+                "Drive-up access to major historic monuments like Gal Vihara",
+                "Explore UNESCO heritage ruins with accessible vehicle drop-off points"
+              ],
+              "transportOption": "accessible_van",
+              "estimatedCostRangeLKR": "LKR 6,000 – 16,000 (approximate)",
+              "accessibilityConsiderations": [
+                "Step-free / wheelchair entry: confirmed",
+                "Wheelchair-accessible restroom: confirmed",
+                "Demo scenario + heritage note: vehicles can drop off close to primary ruins on flat terrain, though packed-earth/grass surfaces still benefit from companion assistance."
+              ],
+              "uncertaintyFlags": [
+                "Simulated demo scenario — confirm real-world accessibility before travel",
+                "Unknown attributes: Paved / low-gradient pathways, Tactile or audio visitor guides"
+              ],
+              "explanation": "Meets updated accessibility criteria with confirmed step-free entry and wheelchair-accessible restroom facilities.",
+              "nearbyServiceIds": [
+                "svc-pasikudah-van",
+                "svc-polonnaruwa-van"
+              ],
+              "dataVerificationStatus": "simulated_demo",
+              "sources": [
+                {
+                  "label": "UNESCO World Heritage Centre — Ancient City of Polonnaruwa",
+                  "url": "https://whc.unesco.org/en/list/201"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "unverifiedAlternatives": [
+        {
+          "destinationId": "arugam-bay-point",
+          "destinationName": "Arugam Bay & Pottuvil Lagoon",
+          "region": "Eastern Province",
+          "matchScore": 51,
+          "unknownAttributes": [
+            "stepFreeAccess",
+            "wheelchairRestroom"
+          ],
+          "warnings": [
+            "Required facility status is unknown: Step-free / wheelchair entry",
+            "Required facility status is unknown: Wheelchair-accessible restroom",
+            "Dedicated accessible van access is unconfirmed; verify vehicle drop-off space locally"
+          ]
+        },
+        {
+          "destinationId": "deegavapi-stupa",
+          "destinationName": "Deegavapi Raja Maha Viharaya Precinct",
+          "region": "Eastern Province",
+          "matchScore": 49,
+          "unknownAttributes": [
+            "stepFreeAccess",
+            "wheelchairRestroom"
+          ],
+          "warnings": [
+            "Required facility status is unknown: Step-free / wheelchair entry",
+            "Required facility status is unknown: Wheelchair-accessible restroom",
+            "Dedicated accessible van access is unconfirmed; verify vehicle drop-off space locally"
+          ]
+        }
+      ],
+      "overallExplanation": "The itinerary has been rescued to strictly prioritize destinations with confirmed step-free wheelchair entry and accessible restrooms as requested. We retained the top compatible candidates in the Eastern Province and North Central region that meet your accessibility criteria, pacing them comfortably over 3 days using accessible van transport.",
+      "disclaimers": [
+        "Approximate LKR cost ranges, accessibility statuses, and source links are injected directly from CeylonCompass dataset records.",
+        "Verify current opening hours, transport schedules, and specific venue accessibility prior to travel."
+      ],
+      "rescueHistory": [
+        {
+          "timestamp": "2026-11-28T05:51:32.856Z",
+          "reason": "Mobility change: now require confirmed step-free wheelchair entry and accessible restrooms.",
+          "mode": "ai",
+          "whatChanged": [
+            "Re-verified all existing stops against updated preferences; existing destinations remain compatible."
+          ],
+          "whyChanged": "Updated all selected stops to strictly match verified step-free wheelchair entry and accessible restrooms, re-evaluating the previous stops to ensure 100% compliance with the new mobility requirements without altering the 3-day duration or moderate budget tier. (Smart Trip Rescue re-evaluated all destinations for \"Mobility change: now require confirmed step-free wheelchair entry and accessible restrooms.\". Existing compatible stops were preserved.)",
+          "removedDestinationIds": [],
+          "addedDestinationIds": [],
+          "keptDestinationIds": [
+            "pasikudah-beach",
+            "batticaloa-fort-lagoon",
+            "polonnaruwa-ancient-city"
+          ]
+        }
+      ]
+    }
+  ]
 }

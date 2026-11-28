@@ -24,9 +24,13 @@ export function SavedTripsDrawer() {
     closeDrawer,
   } = useTrips();
   const [deletingId, setDeletingId] = useState(null);
+  const [confirmingId, setConfirmingId] = useState(null);
+  const [deleteError, setDeleteError] = useState(null);
 
   useEffect(() => {
     if (!isDrawerOpen) return;
+    setConfirmingId(null);
+    setDeleteError(null);
     const onKeyDown = (e) => {
       if (e.key === "Escape") closeDrawer();
     };
@@ -36,11 +40,14 @@ export function SavedTripsDrawer() {
 
   if (!isDrawerOpen) return null;
 
-  const handleDelete = async (id, title) => {
-    if (!window.confirm(`Remove "${title}" from your saved trips?`)) return;
+  const handleDelete = async (id) => {
     setDeletingId(id);
+    setDeleteError(null);
     try {
       await removeTrip(id);
+      setConfirmingId(null);
+    } catch (err) {
+      setDeleteError(err.message || "Could not delete saved trip.");
     } finally {
       setDeletingId(null);
     }
@@ -88,6 +95,11 @@ export function SavedTripsDrawer() {
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          {deleteError && (
+            <div className="p-3 rounded-lg bg-error-container/40 border border-error/20 text-on-error-container text-body-sm">
+              {deleteError}
+            </div>
+          )}
           {loadingTrips ? (
             <div className="py-12 flex flex-col items-center justify-center text-on-surface-variant gap-3">
               <Loader2 className="w-6 h-6 animate-spin text-secondary" />
@@ -137,19 +149,34 @@ export function SavedTripsDrawer() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <PlannerModeBadge mode={trip.mode} />
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(trip.id, trip.title)}
-                      disabled={deletingId === trip.id}
-                      aria-label={`Delete ${trip.title}`}
-                      className="p-1.5 rounded-md text-outline hover:text-error hover:bg-error-container/40 transition-colors"
-                    >
-                      {deletingId === trip.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
+                    {confirmingId === trip.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(trip.id)}
+                          disabled={deletingId === trip.id}
+                          className="px-2.5 py-1 rounded bg-error text-white text-[11px] font-bold hover:opacity-90 disabled:opacity-60"
+                        >
+                          {deletingId === trip.id ? "Deleting..." : "Confirm Delete"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingId(null)}
+                          className="px-2 py-1 rounded bg-surface-container text-on-surface-variant text-[11px] font-semibold"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingId(trip.id)}
+                        aria-label={`Delete ${trip.title}`}
+                        className="p-1.5 rounded-md text-outline hover:text-error hover:bg-error-container/40 transition-colors"
+                      >
                         <Trash2 className="w-4 h-4" strokeWidth={1.75} />
-                      )}
-                    </button>
+                      </button>
+                    )}
                   </div>
 
                   <div>

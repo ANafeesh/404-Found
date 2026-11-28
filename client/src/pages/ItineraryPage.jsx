@@ -49,7 +49,7 @@ export function ItineraryPage() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { savedTrips, upsertSavedTrip, removeTrip } = useTrips();
+  const { savedTrips, upsertSavedTrip, removeTrip, updateTravellerProfile } = useTrips();
 
   const stateItinerary = location.state?.itinerary;
   const [itinerary, setItinerary] = useState(
@@ -61,23 +61,24 @@ export function ItineraryPage() {
   const [loading, setLoading] = useState(!itinerary);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [rescueOpen, setRescueOpen] = useState(false);
   const [selectedRescueIndex, setSelectedRescueIndex] = useState(0);
   const [justRescued, setJustRescued] = useState(false);
   const [allServices, setAllServices] = useState([]);
 
-  // Load itinerary from API if not in router state or if URL id changes
+  // Load itinerary from API whenever URL id changes (or use router state on initial navigation)
   useEffect(() => {
     let active = true;
+    setConfirmDelete(false);
     const fromState =
       location.state?.itinerary?.id === id ? location.state.itinerary : null;
 
     if (fromState) {
       setItinerary(fromState);
-      setIsSaved(
-        Boolean(location.state?.saved) || savedTrips.some((t) => t.id === id)
-      );
+      setIsSaved(Boolean(location.state?.saved));
       setLoading(false);
       return;
     }
@@ -102,7 +103,16 @@ export function ItineraryPage() {
     return () => {
       active = false;
     };
-  }, [id, location.state, savedTrips]);
+    // Intentionally keyed only by route id so saving/rescuing never reverts to stale router state
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  // Keep saved badge synced once savedTrips loads asynchronously
+  useEffect(() => {
+    if (savedTrips.some((t) => t.id === id)) {
+      setIsSaved(true);
+    }
+  }, [savedTrips, id]);
 
   // Fetch local services to display on-route support linked to itinerary stops
   useEffect(() => {
@@ -154,6 +164,9 @@ export function ItineraryPage() {
       setItinerary(saved);
       setIsSaved(true);
       upsertSavedTrip(saved);
+      if (location.state) {
+        navigate(location.pathname, { replace: true, state: null });
+      }
       return saved;
     } catch (err) {
       setError(err.message || "Failed to save itinerary.");
@@ -164,13 +177,15 @@ export function ItineraryPage() {
   };
 
   const handleDeleteTrip = async () => {
-    if (!itinerary) return;
-    if (!window.confirm(`Delete saved trip "${itinerary.title}"?`)) return;
+    if (!itinerary || deleting) return;
+    setDeleting(true);
     try {
       await removeTrip(itinerary.id);
       navigate("/planner");
     } catch (err) {
       setError(err.message || "Could not delete itinerary.");
+      setDeleting(false);
+      setConfirmDelete(false);
     }
   };
 
@@ -189,6 +204,12 @@ export function ItineraryPage() {
       setItinerary(res.itinerary);
       setIsSaved(true);
       upsertSavedTrip(res.itinerary);
+      if (res.itinerary.profileSnapshot) {
+        updateTravellerProfile(res.itinerary.profileSnapshot);
+      }
+      if (location.state) {
+        navigate(location.pathname, { replace: true, state: null });
+      }
       setJustRescued(true);
       setTimeout(() => setJustRescued(false), 6000);
       setTimeout(() => {
@@ -350,16 +371,35 @@ export function ItineraryPage() {
                 <span>Print Guide</span>
               </button>
 
-              {isSaved && (
-                <button
-                  type="button"
-                  onClick={handleDeleteTrip}
-                  aria-label="Delete saved trip"
-                  className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-surface-container-lowest text-outline hover:text-error border border-primary/15 hover:border-error/30 transition-colors"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
+              {isSaved &&
+                (confirmDelete ? (
+                  <div className="inline-flex items-center gap-1.5 h-12 px-3 rounded-lg bg-error-container/50 border border-error/30">
+                    <button
+                      type="button"
+                      onClick={handleDeleteTrip}
+                      disabled={deleting}
+                      className="px-3 py-1.5 rounded bg-error text-white text-label-md hover:opacity-90 disabled:opacity-60"
+                    >
+                      {deleting ? "Deleting..." : "Confirm Delete"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(false)}
+                      className="px-2.5 py-1.5 rounded bg-surface-container-lowest text-primary text-label-md"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    aria-label="Delete saved trip"
+                    className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-surface-container-lowest text-outline hover:text-error border border-primary/15 hover:border-error/30 transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                ))}
 
               <button
                 type="button"

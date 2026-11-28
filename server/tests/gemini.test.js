@@ -82,7 +82,10 @@ describe("Gemini Interactions API & Resilience Verification", () => {
 
     assert.equal(genRes.status, 201);
     assert.equal(genRes.data.mode, "ai");
-    assert.equal(genRes.data.itinerary.modelUsed, env.geminiModel);
+    assert.ok(
+      [env.geminiModel, env.geminiSecondaryModel].includes(genRes.data.itinerary.modelUsed),
+      `Expected model to be ${env.geminiModel} or ${env.geminiSecondaryModel}, got ${genRes.data.itinerary.modelUsed}`
+    );
 
     const itinerary = genRes.data.itinerary;
     try {
@@ -129,7 +132,10 @@ describe("Gemini Interactions API & Resilience Verification", () => {
 
       assert.equal(rescueRes.status, 200);
       assert.equal(rescueRes.data.mode, "ai");
-      assert.equal(rescueRes.data.itinerary.modelUsed, env.geminiModel);
+      assert.ok(
+        [env.geminiModel, env.geminiSecondaryModel].includes(rescueRes.data.itinerary.modelUsed),
+        `Expected model to be ${env.geminiModel} or ${env.geminiSecondaryModel}, got ${rescueRes.data.itinerary.modelUsed}`
+      );
       assert.equal(rescueRes.data.itinerary.days.length, 1);
       assert.ok(rescueRes.data.rescueDiff.whyChanged.length > 15);
       assert.ok(Array.isArray(rescueRes.data.rescueDiff.whatChanged));

@@ -1,6 +1,31 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
+const PROFILE_STORAGE_KEY = "ceyloncompass_traveller_profile";
+
+export const DEFAULT_TRAVELLER_PROFILE = {
+  days: 3,
+  budgetTier: "moderate",
+  interests: ["beach", "heritage"],
+  preferredTransport: "accessible_van",
+  requiredAccessibility: ["stepFreeAccess"],
+  preferredRegion: "",
+};
+
+function loadStoredProfile() {
+  try {
+    const raw = window.sessionStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!raw) return DEFAULT_TRAVELLER_PROFILE;
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_TRAVELLER_PROFILE,
+      ...(parsed && typeof parsed === "object" ? parsed : {}),
+    };
+  } catch {
+    return DEFAULT_TRAVELLER_PROFILE;
+  }
+}
+
 const TripsContext = createContext(null);
 
 export function TripsProvider({ children }) {
@@ -9,6 +34,32 @@ export function TripsProvider({ children }) {
   const [tripsError, setTripsError] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedDestinationIds, setSelectedDestinationIds] = useState([]);
+  const [travellerProfile, setTravellerProfile] = useState(loadStoredProfile);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        PROFILE_STORAGE_KEY,
+        JSON.stringify(travellerProfile)
+      );
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [travellerProfile]);
+
+  const updateTravellerProfile = useCallback((patchOrUpdater) => {
+    setTravellerProfile((prev) => {
+      const next =
+        typeof patchOrUpdater === "function"
+          ? patchOrUpdater(prev)
+          : { ...prev, ...patchOrUpdater };
+      return next;
+    });
+  }, []);
+
+  const resetTravellerProfile = useCallback(() => {
+    setTravellerProfile(DEFAULT_TRAVELLER_PROFILE);
+  }, []);
 
   const refreshTrips = useCallback(async () => {
     setLoadingTrips(true);
@@ -69,6 +120,10 @@ export function TripsProvider({ children }) {
         setSelectedDestinationIds,
         toggleSelectedDestination,
         clearSelectedDestinations,
+        travellerProfile,
+        setTravellerProfile,
+        updateTravellerProfile,
+        resetTravellerProfile,
       }}
     >
       {children}

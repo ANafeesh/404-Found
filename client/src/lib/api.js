@@ -2,11 +2,6 @@
  * Centralized API Client for CeylonCompass.
  * Strictly conforms to API_CONTRACT.md and proxies /api -> http://localhost:5000 via Vite.
  */
-import {
-  FIXTURE_DESTINATIONS,
-  FIXTURE_SERVICES,
-  runFixtureCompassMatch,
-} from "./fixtures";
 
 const API_BASE = "/api";
 
@@ -81,78 +76,24 @@ export const api = {
 
   // 2. Destinations Discovery & Details
   async getDestinations(params = {}) {
-    try {
-      return await request(`/destinations${buildQuery(params)}`);
-    } catch (err) {
-      if (err.status === 0) {
-        return {
-          count: FIXTURE_DESTINATIONS.length,
-          destinations: FIXTURE_DESTINATIONS,
-          _offlineFixture: true,
-        };
-      }
-      throw err;
-    }
+    return request(`/destinations${buildQuery(params)}`);
   },
 
   async getDestinationById(id) {
-    try {
-      return await request(`/destinations/${encodeURIComponent(id)}`);
-    } catch (err) {
-      if (err.status === 0) {
-        const destination = FIXTURE_DESTINATIONS.find((d) => d.id === id);
-        if (!destination) {
-          throw new ApiError(`Destination not found: ${id}`, {
-            status: 404,
-            error: "NotFound",
-          });
-        }
-        const nearbyServices = FIXTURE_SERVICES.filter((s) =>
-          s.destinationIds.includes(id)
-        );
-        return { destination, nearbyServices, _offlineFixture: true };
-      }
-      throw err;
-    }
+    return request(`/destinations/${encodeURIComponent(id)}`);
   },
 
   // 3. Local Services Directory
   async getServices(params = {}) {
-    try {
-      return await request(`/services${buildQuery(params)}`);
-    } catch (err) {
-      if (err.status === 0) {
-        let services = [...FIXTURE_SERVICES];
-        if (params.category) {
-          services = services.filter((s) => s.category === params.category);
-        }
-        if (params.region) {
-          services = services.filter((s) =>
-            s.region.toLowerCase().includes(params.region.toLowerCase())
-          );
-        }
-        if (params.accessibleOnly === true || params.accessibleOnly === "true") {
-          services = services.filter((s) => s.accessibilityConfirmed === "confirmed");
-        }
-        return { count: services.length, services, _offlineFixture: true };
-      }
-      throw err;
-    }
+    return request(`/services${buildQuery(params)}`);
   },
 
   // 4. CompassMatch Deterministic Engine
   async matchDestinations(profile = {}) {
-    try {
-      return await request("/match", {
-        method: "POST",
-        body: JSON.stringify(profile),
-      });
-    } catch (err) {
-      if (err.status === 0) {
-        return runFixtureCompassMatch(profile);
-      }
-      throw err;
-    }
+    return request("/match", {
+      method: "POST",
+      body: JSON.stringify(profile),
+    });
   },
 
   // 5. Trip Planner (Gemini + Fallback)
@@ -173,14 +114,7 @@ export const api = {
 
   // 7. Saved Itineraries CRUD
   async listItineraries() {
-    try {
-      return await request("/itineraries");
-    } catch (err) {
-      if (err.status === 0) {
-        return { count: 0, itineraries: [], _offlineFixture: true };
-      }
-      throw err;
-    }
+    return request("/itineraries");
   },
 
   async getItineraryById(id) {
