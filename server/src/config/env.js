@@ -14,9 +14,9 @@ export const env = {
   port: Number(process.env.PORT) || 5000,
   corsOrigin: process.env.CORS_ORIGIN || "*",
   geminiApiKey: (process.env.GEMINI_API_KEY || "").trim(),
-  geminiModel: (process.env.GEMINI_MODEL || "gemini-3-flash-preview").trim(),
-  geminiSecondaryModel: (process.env.GEMINI_SECONDARY_MODEL || "gemini-3.5-flash-lite").trim(),
+  geminiModel: (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim(),
+  geminiSecondaryModel: (process.env.GEMINI_SECONDARY_MODEL || "gemini-3.6-flash").trim(),
   geminiApiVersion: (process.env.GEMINI_API_VERSION || "").trim(),
-  geminiTimeoutMs: Number(process.env.GEMINI_TIMEOUT_MS) || 15000,
+  geminiTimeoutMs: Number(process.env.GEMINI_TIMEOUT_MS) || 12000,
   nodeEnv: process.env.NODE_ENV || "development",
 };

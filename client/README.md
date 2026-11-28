@@ -1,3 +1,4 @@
+
 # CeylonCompass Client (Frontend)
 
 Frontend UI designs are being generated separately in Google Stitch.

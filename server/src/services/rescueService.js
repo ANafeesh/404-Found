@@ -1,6 +1,9 @@
 import { runCompassMatch } from "./compassMatch.js";
 import { generateFallbackItinerary } from "./fallbackPlanner.js";
-import { rescueItineraryWithGemini } from "./geminiPlanner.js";
+import {
+  classifyGeminiError,
+  rescueItineraryWithGemini,
+} from "./geminiPlanner.js";
 
 function extractStopIds(itinerary) {
   const ids = [];
@@ -93,7 +96,7 @@ function buildRescueExplanation({
     );
   }
 
-  const whyChanged = `Smart Trip Rescue re-evaluated all destinations for "${reason}". ${
+  const deterministicWhy = `Smart Trip Rescue re-evaluated all destinations for "${reason}". ${
     removedDestinationIds.length > 0
       ? `${removedDestinationIds.length} stop(s) were removed due to updated accessibility, budget, transport, or duration constraints.`
       : "Existing compatible stops were preserved."
@@ -102,6 +105,11 @@ function buildRescueExplanation({
       ? `${addedDestinationIds.length} suitable alternative(s) were added.`
       : ""
   }`.trim();
+
+  const whyChanged =
+    updatedItinerary.mode === "ai" && updatedItinerary.rescueSummary
+      ? `${updatedItinerary.rescueSummary} (${deterministicWhy})`
+      : deterministicWhy;
 
   return {
     timestamp: new Date().toISOString(),
@@ -122,6 +130,8 @@ export async function performSmartTripRescue({
   updatedProfile,
   reason,
   preferFallback = false,
+  apiKeyOverride = undefined,
+  geminiCaller = undefined,
 }) {
   const matchResult = runCompassMatch(destinations, updatedProfile);
 
@@ -141,10 +151,28 @@ export async function performSmartTripRescue({
     throw err;
   }
 
-  // Prefer keeping previously valid compatible stops unless duration/budget requires replacement
   const oldIds = extractStopIds(existingItinerary);
   const compatibleIds = new Set(matchResult.compatible.map((c) => c.destinationId));
   const survivingOldIds = oldIds.filter((id) => compatibleIds.has(id));
+
+  const blockedPreviousStops = [];
+  for (const oldId of oldIds) {
+    const inc = matchResult.incompatible.find((m) => m.destinationId === oldId);
+    const ver = matchResult.needsVerification.find((m) => m.destinationId === oldId);
+    if (inc) {
+      blockedPreviousStops.push({
+        destinationId: oldId,
+        status: "incompatible",
+        reasons: inc.blockingReasons,
+      });
+    } else if (ver) {
+      blockedPreviousStops.push({
+        destinationId: oldId,
+        status: "needs_verification",
+        reasons: ver.warnings,
+      });
+    }
+  }
 
   let rescuedPlan;
   if (!preferFallback) {
@@ -155,16 +183,18 @@ export async function performSmartTripRescue({
         matchResult,
         services,
         reason,
+        blockedPreviousStops,
+        apiKeyOverride,
+        geminiCaller,
       });
     } catch (aiErr) {
-      // Fall back cleanly to deterministic rescue
       rescuedPlan = buildDeterministicRescuePlan({
         existingItinerary,
         updatedProfile,
         matchResult,
         services,
         survivingOldIds,
-        fallbackReason: `Gemini rescue fallback triggered: ${aiErr.message}`,
+        fallbackReason: `Gemini rescue fallback triggered: ${classifyGeminiError(aiErr)}`,
       });
     }
   } else {
@@ -186,8 +216,10 @@ export async function performSmartTripRescue({
     reason,
   });
 
+  const { rescueSummary: _discarded, ...cleanRescuedPlan } = rescuedPlan;
+
   const mergedItinerary = {
-    ...rescuedPlan,
+    ...cleanRescuedPlan,
     id: existingItinerary.id,
     createdAt: existingItinerary.createdAt,
     updatedAt: new Date().toISOString(),
@@ -211,7 +243,6 @@ function buildDeterministicRescuePlan({
   survivingOldIds,
   fallbackReason,
 }) {
-  // Prioritize surviving compatible stops that still fit budget comfortably, plus top new compatible matches
   const targetStopCount = Math.min(
     matchResult.compatible.length,
     Math.max(updatedProfile.days, updatedProfile.days * 2)
