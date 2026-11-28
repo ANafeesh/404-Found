@@ -1,10 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DEFAULT_STORE_PATH = path.resolve(__dirname, "../../data/itineraries.json");
+
+// In serverless environments (like Vercel), the root directory is read-only.
+// If process.env.VERCEL is set, fallback to os.tmpdir() for writable storage.
+const isVercel = Boolean(process.env.VERCEL);
+const DEFAULT_STORE_PATH = isVercel
+  ? path.join(os.tmpdir(), "ceyloncompass-itineraries.json")
+  : path.resolve(__dirname, "../../data/itineraries.json");
 
 let writeQueue = Promise.resolve();
 
