@@ -48,17 +48,23 @@ export const ACCESSIBILITY_META = {
   },
 };
 
+export const BUDGET_TIER_LABELS = {
+  budget: "Economy Tier",
+  moderate: "Moderate Tier",
+  flexible: "Flexible Tier",
+};
+
 export const BUDGET_TIERS = [
   {
     value: "budget",
     label: "Budget",
     editorialTitle: "Essential Comfort",
     rangeLKR: "LKR 1,000 – 4,500 / day",
-    description: "Public spaces, local eateries, short tuk-tuk hops, and community-rooted stays.",
+    description: "Public coastal promenades, open heritage precincts, local eateries, and short hops.",
     bullets: [
-      "Public coastal promenades & open heritage sites",
+      "Open public waterfronts & temple grounds",
       "Local Sri Lankan rice-and-curry dining",
-      "Economical local transit & short-hop hires",
+      "Economical regional transit & short-hop hires",
     ],
   },
   {
@@ -66,12 +72,12 @@ export const BUDGET_TIERS = [
     label: "Moderate",
     editorialTitle: "Heritage & Serenity",
     rangeLKR: "LKR 2,500 – 16,000 / day",
-    badge: "Most Balanced",
-    description: "Curated coastal resorts, UNESCO heritage access, and reliable private transfers.",
+    badge: "Balanced",
+    description: "Curated coastal resorts, UNESCO heritage parks, and reliable private transfers.",
     bullets: [
-      "Resort day-use & step-free dining decks",
+      "Resort day-use & step-free dining verandas",
       "Private vehicle or adapted van transfers",
-      "Guided heritage & coastal excursions",
+      "UNESCO cultural park & lagoon excursions",
     ],
   },
   {
@@ -79,11 +85,11 @@ export const BUDGET_TIERS = [
     label: "Flexible",
     editorialTitle: "Full Island Access",
     rangeLKR: "LKR 13,000 – 32,000+ / day",
-    description: "Unrestricted access including DWC national park charters, boat safaris, and private naturalists.",
+    description: "Includes DWC national park charters, reservoir boat safaris, and private guides.",
     bullets: [
-      "Private 4x4 safari & reservoir boat charters",
-      "Dedicated full-day accessible chauffeur & guide",
-      "All park tariffs and tailored regional transfers",
+      "Private safari & reservoir boat charters",
+      "Dedicated full-day accessible driver & guide",
+      "All park tariffs and tailored regional loops",
     ],
   },
 ];
@@ -99,19 +105,19 @@ export const TRANSPORT_MODES = [
     value: "private_van",
     label: "Private Van",
     editorialTitle: "Private AC Van & Chauffeur",
-    description: "Comfortable private intercity vehicle suitable for regional loops and park approaches.",
+    description: "Air-conditioned intercity vehicle suited for regional loops and park approaches.",
   },
   {
     value: "tuktuk",
     label: "Tuk-Tuk",
     editorialTitle: "Local Tuk-Tuk Hops",
-    description: "Nimble short-distance transfers around towns, forts, viewpoints, and coastal lanes.",
+    description: "Short-distance three-wheeler transfers around towns, forts, and coastal lanes.",
   },
   {
     value: "public",
     label: "Public Transit",
     editorialTitle: "Public Bus & Rail Network",
-    description: "Budget-friendly provincial buses and scenic Sri Lanka Railways connections.",
+    description: "Provincial bus routes and scenic Sri Lanka Railways connections.",
   },
 ];
 
@@ -120,7 +126,7 @@ export const SERVICE_CATEGORIES = [
   { value: "medical_pharmacy", label: "Medical & Hospitals" },
   { value: "restroom_reststop", label: "Restrooms & Rest Stops" },
   { value: "dining", label: "Accessible Dining" },
-  { value: "guide_rental", label: "Guides & Mobility Support" },
+  { value: "guide_rental", label: "Guides & Mobility" },
 ];
 
 export const INTEREST_OPTIONS = [
@@ -139,41 +145,54 @@ export const INTEREST_OPTIONS = [
 export const REGION_CARDS = [
   {
     value: "Eastern Province",
-    title: "Eastern Coast & Serene Bays",
-    badge: "Calm Water Season",
-    subtitle: "Pasikudah, Batticaloa, Trincomalee, Deegavapi & Arugam Bay.",
-    meta: "Prime: Apr – Sep",
+    title: "Eastern Coast & Lagoons",
+    badge: "Apr – Sep Calm Sea",
+    subtitle: "Pasikudah shallow reefs, Batticaloa Dutch Fort, Trincomalee, Deegavapi & Arugam Bay.",
+    meta: "6 audited sites",
     image:
       "https://lh3.googleusercontent.com/aida-public/AB6AXuCqYUdeXj8_JzrV11Sp_Ef-qRypUZuO2msMpB6f9QA2iEtckVCh2uR4CXA2tS1Ijt-39JQhvTmD3zxDk_Th1Ljvl64CHNFiBSVlTFoM2vlCfVSihe_IQHN6Ufonp8KBP6SOcJU8mxPDT6Z1qyvgPvuTFeKLYmgEtxOProvY0VFt5XmRhgSxKvztr0pMRP4RWExoKuTD_tfl3FX8a3Xb8OkQGhCzf1Vywo3eiuq2Mac",
   },
   {
     value: "North Central Province",
-    title: "Cultural Triangle & Ancient Cities",
-    badge: "UNESCO Heritage",
-    subtitle: "Ancient City of Polonnaruwa with flat park roads and drive-up monument access.",
-    meta: "Flat Archaeological Park",
+    title: "Polonnaruwa Ancient Capital",
+    badge: "UNESCO World Heritage",
+    subtitle: "12th-century royal stone monuments across a flat park layout with drive-up access.",
+    meta: "Flat archaeological loop",
     image:
       "https://lh3.googleusercontent.com/aida-public/AB6AXuBjupXcIuyiW_IrmJlH95thRhrXjvDrbRInlwUfccivjZex982jNQ9QXldQ0n3HAn-0_ZoqbHJZ6Ouct8vZcjwrjhuZhwbqUOxDGXPs6uZ9WKBsM5ODewqasWNhgdmMouZByJkLQlwz13IMGVtDmXi8Mn7AOj5hca_r-9ZSGnnigqwh5f3NbTIlJXwFNwDJLrtV4JDh3uNGjTDNUUVeEq7lrFY35gtSRFrI08Cjh0Q",
   },
   {
     value: "Uva Province",
-    title: "Central Highlands & Ella Estates",
-    badge: "Cool Mist Altitude",
-    subtitle: "Ella Town, Nine Arch Viewpoints, and misty tea-country road corridors.",
-    meta: "Year-round cool air",
+    title: "Uva Tea Highlands & Ella",
+    badge: "Cool Highland Air",
+    subtitle: "Ella Gap overlooks, Nine Arch railway viaduct viewpoints, and hill-country cafés.",
+    meta: "Roadside overlooks",
     image:
       "https://lh3.googleusercontent.com/aida-public/AB6AXuAfYn0A9H5fpqb3JSHGVZhizQG64Ca4_M8jRubgXvxVF60IppoiAy54zfpOUvKdLyY6CSy6JmgRrsqRYT5MtSkMNM6HHwIAKz9Ooo-XvVPaK88gPsb7EtVCFehTman_pci1bI0Z-5EH_iRa9civL3hYwudRim9HWo0vx6zoX6uFYMgz3x7qk3bNsVlENFWd-Wr8yXwUSKLNIBkR4lJZzPfqIkuElN8FDhGABBLterM",
   },
   {
     value: "Eastern-Uva Border",
-    title: "Inland Reservoirs & Wildlife",
-    badge: "Wilderness Reserve",
-    subtitle: "Gal Oya National Park & Senanayake Samudraya reservoir habitats.",
-    meta: "Boat & 4x4 Sanctuary",
+    title: "Gal Oya & Inland Waters",
+    badge: "Wilderness Sanctuary",
+    subtitle: "Senanayake Samudraya reservoir islands and dry-zone elephant habitats.",
+    meta: "Boat & 4x4 terrain",
     image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuDqbhYupB9HNHDRfPePG5H6AkSwNr0hBcavEGOVpTa9M1ClalOnbhXbI-t64CprUnZ0pOJnfB6gAYYneIo9wcAwhJfnnl4vKlGVu4iUgELK0eDpt_-7nD8r_jAymVYYbE9Hf57IlIO-wa4PenKUdDPdxCxlN4BFCiuzTIAep5IOk3Q0nIbVdGoqqGZ3n0HJ4Yf1ncRARBzQ-Hou4zLJotW9PtEl56ufdlgkk1IuZ8g",
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuC0KHYM1BuEwX78AzedfKm1dTsmizAvIkccMZYy6avUXNpsPhFg0i0PG4mXZV2bL8f4pCJdFfBtlWdFrdBI0qupl4bl3KkBbAMOS_Movp5UVybwCnrX6tOVbXXEMjplrcuH3eAACrCO8OYVb3QM9Slu9JL8sa5LIQAZGOkml5Z4kjCkoGHofPn7grITT3ICoOluMO0TvDy4fhPpLii_ZP5bayw7MF82wU8pkjSe37c",
   },
 ];
+
+export const DESTINATION_NAME_FALLBACKS = {
+  "pasikudah-beach": "Pasikudah Beach & Coastal Promenade",
+  "batticaloa-fort-lagoon": "Batticaloa Fort & Lagoon Waterfront",
+  "deegavapi-stupa": "Deegavapi Raja Maha Viharaya Precinct",
+  "arugam-bay-point": "Arugam Bay & Pottuvil Lagoon",
+  "kumana-national-park": "Kumana National Park",
+  "gal-oya-national-park": "Gal Oya National Park",
+  "koneswaram-fort-frederick": "Fort Frederick & Koneswaram Headland",
+  "pigeon-island-nilaveli": "Nilaveli Beach & Pigeon Island Marine Park",
+  "polonnaruwa-ancient-city": "Ancient City of Polonnaruwa (UNESCO)",
+  "ella-nine-arch-town": "Ella Town & Nine Arch Viewpoints",
+};
 
 // Authentic Stitch-curated Sri Lanka photography mapped to every destination ID
 export const DESTINATION_IMAGES = {
@@ -185,7 +204,7 @@ export const DESTINATION_IMAGES = {
   "batticaloa-fort-lagoon": {
     url: "https://lh3.googleusercontent.com/aida-public/AB6AXuCwlNeEviHjtAAiXP6yPIosUr9xBefvOIOR87xcEA0UCWxOuvTaNmC2mIJKhZwgEw-8kl9-YSDizFqUPsq2JdQsz9C7wZXm84soYzlTeyTT2Lm5AM4aN1vElFDWDMF6S03x8mwN3e2MZmrnhVHzox77Fjd6g-nReYuXE-Kwz-iWvIDHeukuwOLivyQLTc0gRe6EcOrzK9aLRc1dCDfDclOQXalfE7GgUmCg7r6ne_s",
     alt: "Historic 17th-century coastal Dutch fort ramparts overlooking tranquil Sri Lankan lagoon waters",
-    tag: "17th-Century Coastal Bastion",
+    tag: "17th-Century Lagoon Bastion",
   },
   "deegavapi-stupa": {
     url: "https://lh3.googleusercontent.com/aida-public/AB6AXuBjupXcIuyiW_IrmJlH95thRhrXjvDrbRInlwUfccivjZex982jNQ9QXldQ0n3HAn-0_ZoqbHJZ6Ouct8vZcjwrjhuZhwbqUOxDGXPs6uZ9WKBsM5ODewqasWNhgdmMouZByJkLQlwz13IMGVtDmXi8Mn7AOj5hca_r-9ZSGnnigqwh5f3NbTIlJXwFNwDJLrtV4JDh3uNGjTDNUUVeEq7lrFY35gtSRFrI08Cjh0Q",
@@ -203,7 +222,7 @@ export const DESTINATION_IMAGES = {
     tag: "Avian & Wildlife Sanctuary",
   },
   "gal-oya-national-park": {
-    url: "https://lh3.googleusercontent.com/aida-public/AB6AXuCMmcZEwhVDeH6bVn27XvEhfYoKAlD8hw9pSg-F0i1u1xGxRe1AhdMa9T1S0NkViDaBs6T3EuJnbkk641oxXKeXyEvhgNyjf25gTLSTWYdj05_p7-WlKoB60h9qjurEhVZhD5r5NoDG1KC3KycvSeyLlkspx8UQ2X5IQ9cA6D4mrwvfa_Lcwxxt0TuIjgV8lu5gnk_y1JfqXKLDl1ldouby1kxiLuP5PUdDzywigfs",
+    url: "https://lh3.googleusercontent.com/aida-public/AB6AXuC0KHYM1BuEwX78AzedfKm1dTsmizAvIkccMZYy6avUXNpsPhFg0i0PG4mXZV2bL8f4pCJdFfBtlWdFrdBI0qupl4bl3KkBbAMOS_Movp5UVybwCnrX6tOVbXXEMjplrcuH3eAACrCO8OYVb3QM9Slu9JL8sa5LIQAZGOkml5Z4kjCkoGHofPn7grITT3ICoOluMO0TvDy4fhPpLii_ZP5bayw7MF82wU8pkjSe37c",
     alt: "Senanayake Samudraya inland hills and serene forest wilderness in eastern Sri Lanka",
     tag: "Reservoir Boat Sanctuary",
   },

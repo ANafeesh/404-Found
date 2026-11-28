@@ -7,9 +7,7 @@ import {
   BookmarkCheck,
   BookmarkPlus,
   Car,
-  CheckCircle2,
   Clock,
-  Compass,
   ExternalLink,
   Info,
   Loader2,
@@ -28,6 +26,7 @@ import {
 import {
   ACCESSIBILITY_KEYS,
   ACCESSIBILITY_META,
+  BUDGET_TIER_LABELS,
   SERVICE_CATEGORIES,
   TRANSPORT_MODES,
   getDestinationImage,
@@ -69,10 +68,13 @@ export function DestinationDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-24 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-secondary" />
+      <div
+        role="status"
+        className="max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-24 flex flex-col items-center justify-center gap-3"
+      >
+        <Loader2 className="w-7 h-7 animate-spin text-secondary" aria-hidden="true" />
         <p className="text-body-md text-on-surface-variant">
-          Loading destination audit dossier...
+          Loading destination audit dossier…
         </p>
       </div>
     );
@@ -81,8 +83,11 @@ export function DestinationDetailPage() {
   if (error || !destination) {
     return (
       <div className="max-w-2xl mx-auto px-margin-mobile py-20 text-center space-y-4">
-        <div className="p-8 rounded-2xl bg-surface-container-lowest border border-error/25 shadow-editorial-sm space-y-3">
-          <AlertTriangle className="w-10 h-10 text-error mx-auto" />
+        <div
+          role="alert"
+          className="p-8 rounded-xl bg-surface-container-lowest border border-error/25 space-y-3"
+        >
+          <AlertTriangle className="w-9 h-9 text-error mx-auto" aria-hidden="true" />
           <h1 className="font-serif text-headline-lg text-primary">
             Destination Not Found
           </h1>
@@ -91,10 +96,10 @@ export function DestinationDetailPage() {
           </p>
           <Link
             to="/discover"
-            className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors"
+            className="inline-flex items-center gap-2 h-11 px-5 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Destination Explorer</span>
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to Explorer</span>
           </Link>
         </div>
       </div>
@@ -122,16 +127,16 @@ export function DestinationDetailPage() {
 
   return (
     <div className="flex flex-col w-full">
-      {/* Editorial Top Header & Breadcrumb on Coconut Ivory */}
-      <section className="w-full bg-ivory border-b border-primary/10 px-margin-mobile md:px-margin py-8 lg:py-10">
+      {/* Editorial Dossier Header on Coconut Ivory */}
+      <section className="w-full bg-ivory border-b border-primary/10 px-margin-mobile md:px-margin py-8 lg:py-12">
         <div className="max-w-[1360px] mx-auto space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               to="/discover"
               className="inline-flex items-center gap-1.5 text-label-lg text-secondary hover:text-primary transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back to Destination Explorer</span>
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Back to Explorer</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -139,21 +144,21 @@ export function DestinationDetailPage() {
                 status={destination.dataVerificationStatus}
                 isDemoData={destination.isDemoData}
               />
-              <span className="px-3 py-1 rounded-full bg-surface-container text-primary text-label-md capitalize">
-                {destination.budgetTier} budget tier
+              <span className="px-2.5 py-0.5 rounded bg-surface-container text-primary text-label-md">
+                {BUDGET_TIER_LABELS[destination.budgetTier] || destination.budgetTier}
               </span>
             </div>
           </div>
 
-          {/* Hero Split Layout */}
+          {/* Asymmetric Hero Split */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-4">
-              <div className="flex items-center gap-2 text-label-caps uppercase text-secondary tracking-widest">
-                <MapPin className="w-4 h-4" />
+              <p className="flex items-center gap-1.5 text-label-caps uppercase text-secondary tracking-widest">
+                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
-                  {destination.region} • {destination.district} District
+                  {destination.region} · {destination.district} District
                 </span>
-              </div>
+              </p>
 
               <h1 className="font-serif text-display-md-mobile md:text-display-lg text-primary tracking-tight">
                 {destination.name}
@@ -163,144 +168,159 @@ export function DestinationDetailPage() {
                 {destination.description}
               </p>
 
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="flex flex-wrap gap-1.5 pt-1">
                 {(destination.categories || []).map((cat) => (
                   <span
                     key={cat}
-                    className="px-3 py-1 rounded-full bg-surface-container-lowest border border-primary/12 text-label-md text-primary capitalize"
+                    className="px-2.5 py-1 rounded bg-surface-container-lowest border border-primary/12 text-label-md text-on-surface-variant capitalize"
                   >
                     {cat}
                   </span>
                 ))}
               </div>
 
-              {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-3 pt-3">
                 <button
                   type="button"
                   onClick={handlePlanWithStop}
-                  className="h-12 px-6 rounded-lg bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors inline-flex items-center gap-2 shadow-sm"
+                  className="h-12 px-6 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors inline-flex items-center gap-2"
                 >
-                  <Compass className="w-4 h-4 text-secondary-fixed" />
                   <span>Plan Trip Including This Stop</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => toggleSelectedDestination(destination.id)}
                   className={cn(
-                    "h-12 px-5 rounded-lg text-label-lg border transition-colors inline-flex items-center gap-2",
+                    "h-12 px-5 rounded-md text-label-lg border transition-colors inline-flex items-center gap-2",
                     isSelected
-                      ? "bg-verified-tint text-verified border-verified/30"
+                      ? "bg-[#E8F4EE] text-[#14533B] border-[#1F6F50]/30"
                       : "bg-surface-container-lowest text-primary border-primary/20 hover:bg-surface-container"
                   )}
                 >
                   {isSelected ? (
                     <>
-                      <BookmarkCheck className="w-4 h-4" />
-                      <span>Added to Trip Selection</span>
+                      <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
+                      <span>Shortlisted for Trip</span>
                     </>
                   ) : (
                     <>
-                      <BookmarkPlus className="w-4 h-4" />
-                      <span>Add to Trip Selection</span>
+                      <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
+                      <span>Shortlist for Trip</span>
                     </>
                   )}
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="relative rounded-2xl overflow-hidden border border-primary/12 shadow-editorial-md aspect-[16/11] bg-surface-container">
+            <figure className="lg:col-span-5 m-0">
+              <div className="relative rounded-xl overflow-hidden border border-primary/12 aspect-[16/10] bg-surface-container">
                 <DestinationImage
                   destinationId={destination.id}
                   name={destination.name}
                   loading="eager"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/65 via-transparent to-transparent" />
-                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-on-primary text-label-md">
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-transparent to-transparent" />
+                <figcaption className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-on-primary text-label-md">
                   <span>{imgMeta.tag}</span>
                   {destination.coordinates && (
-                    <span className="tabular-nums opacity-90">
+                    <span className="tabular-nums opacity-95">
                       {destination.coordinates.lat.toFixed(4)}° N,{" "}
                       {destination.coordinates.lng.toFixed(4)}° E
                     </span>
                   )}
-                </div>
+                </figcaption>
               </div>
-            </div>
+            </figure>
           </div>
 
-          {/* Demo / Data Honesty Banner */}
           {destination.isDemoData && (
-            <div className="p-4 rounded-xl bg-unverified-tint border border-unverified/25 flex items-start gap-3 text-body-sm text-on-surface">
-              <Info className="w-5 h-5 text-unverified shrink-0 mt-0.5" />
+            <div className="p-4 rounded-lg bg-[#EEF2F1] border border-[#5A6A68]/25 flex items-start gap-3 text-body-sm text-on-surface">
+              <Info className="w-5 h-5 text-[#3B4A48] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <strong className="text-primary">Demo Scenario Notice:</strong>{" "}
-                This destination includes simulated accessibility modeling for demonstration purposes. Always verify specific property ramps, restrooms, and local conditions directly before travel.
+                This dossier includes simulated accessibility modeling for demonstration purposes. Confirm specific property ramps, doorway widths, and washroom access directly before arrival.
               </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* Main Audit Content Grid */}
-      <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-space-xl">
+      {/* Main Dossier Body */}
+      <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left 8 Columns: Accessibility Audit Matrix + Highlights + Sources */}
+          {/* Left 8 Cols: Architectural Accessibility Ledger + Highlights + Sources */}
           <div className="lg:col-span-8 space-y-8">
-            {/* Accessibility Facility Matrix */}
-            <div className="bg-surface-container-lowest rounded-2xl p-6 md:p-8 border border-primary/10 shadow-editorial-sm space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-primary/10">
-                <div>
-                  <span className="text-label-caps uppercase text-secondary tracking-widest">
-                    Facility Verification Matrix
-                  </span>
-                  <h2 className="font-serif text-headline-lg-mobile md:text-headline-lg text-primary mt-1">
-                    Accessibility &amp; Terrain Status
-                  </h2>
+            {/* Architectural Accessibility Audit Ledger */}
+            <div className="bg-surface-container-lowest rounded-xl border border-primary/12 overflow-hidden">
+              <div className="p-6 md:p-7 border-b border-primary/10 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div>
+                    <p className="text-label-caps uppercase text-secondary tracking-widest">
+                      Six-Point Facility Ledger
+                    </p>
+                    <h2 className="font-serif text-headline-lg-mobile md:text-headline-lg text-primary mt-1">
+                      Accessibility &amp; Terrain Status
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-3 text-label-md tabular-nums">
+                    <span className="text-[#14533B] font-semibold">
+                      {confirmedCount} Confirmed
+                    </span>
+                    <span className="text-[#7A4406] font-semibold">
+                      {unknownCount} Unknown
+                    </span>
+                    <span className="text-[#8C1818] font-semibold">
+                      {unavailableCount} Unavailable
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-label-md tabular-nums">
-                  <span className="text-verified font-semibold">
-                    {confirmedCount} Confirmed
-                  </span>
-                  <span className="text-caution font-semibold">
-                    {unknownCount} Unknown
-                  </span>
-                  <span className="text-error font-semibold">
-                    {unavailableCount} Unavailable
-                  </span>
+
+                {/* 6-Segment Visual Summary Bar */}
+                <div
+                  className="h-2 w-full rounded-full bg-surface-container overflow-hidden flex gap-0.5"
+                  aria-hidden="true"
+                >
+                  {confirmedCount > 0 && (
+                    <div
+                      className="bg-[#1F6F50] h-full"
+                      style={{ width: `${(confirmedCount / 6) * 100}%` }}
+                    />
+                  )}
+                  {unknownCount > 0 && (
+                    <div
+                      className="bg-[#B86B14] h-full"
+                      style={{ width: `${(unknownCount / 6) * 100}%` }}
+                    />
+                  )}
+                  {unavailableCount > 0 && (
+                    <div
+                      className="bg-error h-full"
+                      style={{ width: `${(unavailableCount / 6) * 100}%` }}
+                    />
+                  )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="divide-y divide-primary/10">
                 {ACCESSIBILITY_KEYS.map((key) => {
                   const meta = ACCESSIBILITY_META[key];
                   const status = destination.accessibility?.[key] || "unknown";
                   return (
                     <div
                       key={key}
-                      className={cn(
-                        "p-4 rounded-xl border flex flex-col justify-between gap-3",
-                        status === "confirmed"
-                          ? "bg-verified-tint/35 border-verified/20"
-                          : status === "unavailable"
-                            ? "bg-error-container/25 border-error/20"
-                            : "bg-caution-tint/40 border-caution/20"
-                      )}
+                      className="p-5 md:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-ivory/50 transition-colors"
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="font-sans text-label-lg text-primary">
-                            {meta.label}
-                          </h3>
-                        </div>
+                      <div className="space-y-0.5 max-w-xl">
+                        <h3 className="text-label-lg text-primary">
+                          {meta.label}
+                        </h3>
                         <p className="text-body-sm text-on-surface-variant">
                           {meta.description}
                         </p>
                       </div>
-                      <div>
+                      <div className="shrink-0">
                         <FacilityStatusBadge status={status} />
                       </div>
                     </div>
@@ -308,13 +328,12 @@ export function DestinationDetailPage() {
                 })}
               </div>
 
-              {/* Field Notes */}
               {destination.accessibility?.notes && (
-                <div className="p-4 rounded-xl bg-ivory border border-primary/10 space-y-1.5">
-                  <div className="flex items-center gap-2 text-label-caps uppercase text-primary">
-                    <ShieldCheck className="w-4 h-4 text-secondary" />
-                    <span>Audit &amp; Field Notes</span>
-                  </div>
+                <div className="p-6 md:px-7 bg-ivory border-t border-primary/10 space-y-1.5">
+                  <p className="text-label-caps uppercase text-primary flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-secondary" aria-hidden="true" />
+                    <span>Field Audit Notes</span>
+                  </p>
                   <p className="text-body-sm text-on-surface leading-relaxed">
                     {destination.accessibility.notes}
                   </p>
@@ -322,55 +341,57 @@ export function DestinationDetailPage() {
               )}
             </div>
 
-            {/* Destination Highlights */}
+            {/* Editorial Numbered Highlights */}
             {destination.highlights?.length > 0 && (
-              <div className="bg-surface-container-lowest rounded-2xl p-6 md:p-8 border border-primary/10 shadow-editorial-sm space-y-4">
+              <div className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12 space-y-4">
                 <div>
-                  <span className="text-label-caps uppercase text-secondary tracking-widest">
-                    Experience Overview
-                  </span>
+                  <p className="text-label-caps uppercase text-secondary tracking-widest">
+                    On-Site Experience
+                  </p>
                   <h2 className="font-serif text-headline-lg-mobile text-primary mt-1">
-                    Key Highlights
+                    Site Highlights
                   </h2>
                 </div>
-                <ul className="space-y-3">
+                <ol className="divide-y divide-primary/10">
                   {destination.highlights.map((hl, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-3 p-3.5 rounded-xl bg-surface-container-low text-body-md text-on-surface"
+                      className="py-3.5 first:pt-1 last:pb-0 flex items-baseline gap-4 text-body-md text-on-surface"
                     >
-                      <CheckCircle2 className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
+                      <span className="font-serif text-[18px] font-semibold text-secondary tabular-nums shrink-0">
+                        0{idx + 1}
+                      </span>
                       <span>{hl}</span>
                     </li>
                   ))}
-                </ul>
+                </ol>
               </div>
             )}
 
             {/* Official Information Sources */}
-            <div className="bg-surface-container-lowest rounded-2xl p-6 md:p-8 border border-primary/10 shadow-editorial-sm space-y-4">
+            <div className="bg-surface-container-lowest rounded-xl p-6 md:p-7 border border-primary/12 space-y-4">
               <div>
-                <span className="text-label-caps uppercase text-secondary tracking-widest">
+                <p className="text-label-caps uppercase text-secondary tracking-widest">
                   Provenance &amp; References
-                </span>
+                </p>
                 <h2 className="font-serif text-headline-lg-mobile text-primary mt-1">
                   Information Sources
                 </h2>
               </div>
               {destination.sources?.length > 0 ? (
-                <div className="space-y-2.5">
+                <div className="divide-y divide-primary/10 border-t border-primary/10">
                   {destination.sources.map((src, idx) => (
                     <a
                       key={idx}
                       href={src.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-3.5 rounded-xl bg-ivory border border-primary/10 hover:border-lagoon/50 flex items-center justify-between gap-3 transition-colors group"
+                      className="py-3.5 flex items-center justify-between gap-3 hover:text-secondary transition-colors group"
                     >
-                      <span className="text-label-lg text-primary group-hover:text-secondary">
+                      <span className="text-label-lg text-primary group-hover:text-secondary underline">
                         {src.label}
                       </span>
-                      <ExternalLink className="w-4 h-4 text-secondary shrink-0" />
+                      <ExternalLink className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
                     </a>
                   ))}
                 </div>
@@ -382,19 +403,17 @@ export function DestinationDetailPage() {
             </div>
           </div>
 
-          {/* Right 4 Columns: Logistics, Transport, Cost, and Nearby Services */}
+          {/* Right 4 Cols: Practical Details + Nearby Services */}
           <aside className="lg:col-span-4 space-y-6">
-            {/* Logistics Summary */}
-            <div className="bg-surface-container-lowest rounded-2xl p-6 border border-primary/10 shadow-editorial-sm space-y-5">
+            <div className="bg-surface-container-lowest rounded-xl p-6 border border-primary/12 space-y-5">
               <h2 className="font-serif text-headline-sm text-primary pb-3 border-b border-primary/10">
                 Practical Travel Details
               </h2>
 
-              {/* Approximate Cost */}
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-label-caps uppercase text-outline">
-                  <Wallet className="w-4 h-4 text-secondary" />
-                  <span>Approximate Daily Cost (LKR)</span>
+                <div className="flex items-center gap-2 text-label-caps uppercase text-on-surface-variant">
+                  <Wallet className="w-4 h-4 text-secondary" aria-hidden="true" />
+                  <span>Approximate Daily Cost</span>
                 </div>
                 <p className="font-serif text-headline-sm text-primary tabular-nums">
                   {formatCostRange(destination.estimatedDailyCostLKR)}
@@ -406,10 +425,9 @@ export function DestinationDetailPage() {
                 )}
               </div>
 
-              {/* Duration */}
               <div className="pt-4 border-t border-primary/10 space-y-1">
-                <div className="flex items-center gap-2 text-label-caps uppercase text-outline">
-                  <Clock className="w-4 h-4 text-secondary" />
+                <div className="flex items-center gap-2 text-label-caps uppercase text-on-surface-variant">
+                  <Clock className="w-4 h-4 text-secondary" aria-hidden="true" />
                   <span>Recommended Visit Pace</span>
                 </div>
                 <p className="text-numerical-data text-primary tabular-nums">
@@ -417,13 +435,12 @@ export function DestinationDetailPage() {
                 </p>
               </div>
 
-              {/* Supported Transport */}
               <div className="pt-4 border-t border-primary/10 space-y-2.5">
-                <div className="flex items-center gap-2 text-label-caps uppercase text-outline">
-                  <Car className="w-4 h-4 text-secondary" />
-                  <span>Transport Access Options</span>
+                <div className="flex items-center gap-2 text-label-caps uppercase text-on-surface-variant">
+                  <Car className="w-4 h-4 text-secondary" aria-hidden="true" />
+                  <span>Transport Access</span>
                 </div>
-                <div className="grid grid-cols-1 gap-2">
+                <div className="divide-y divide-primary/10 border border-primary/10 rounded-lg overflow-hidden">
                   {TRANSPORT_MODES.map((mode) => {
                     const supported = (destination.transportAccess || []).includes(
                       mode.value
@@ -432,10 +449,8 @@ export function DestinationDetailPage() {
                       <div
                         key={mode.value}
                         className={cn(
-                          "px-3 py-2 rounded-lg border text-body-sm flex items-center justify-between",
-                          supported
-                            ? "bg-surface-container-low border-secondary/25 text-primary"
-                            : "bg-ivory/60 border-primary/8 text-outline"
+                          "px-3.5 py-2.5 text-body-sm flex items-center justify-between",
+                          supported ? "bg-surface-container-lowest text-primary" : "bg-ivory/60 text-on-surface-variant"
                         )}
                       >
                         <span className={supported ? "font-semibold" : ""}>
@@ -444,10 +459,10 @@ export function DestinationDetailPage() {
                         <span
                           className={cn(
                             "text-[11px] font-bold uppercase tracking-wider",
-                            supported ? "text-verified" : "text-outline"
+                            supported ? "text-[#14533B]" : "text-on-surface-variant"
                           )}
                         >
-                          {supported ? "Listed" : "Not Listed"}
+                          {supported ? "Available" : "Not Listed"}
                         </span>
                       </div>
                     );
@@ -456,12 +471,12 @@ export function DestinationDetailPage() {
               </div>
             </div>
 
-            {/* Nearby Local Services */}
-            <div className="bg-surface-container-lowest rounded-2xl p-6 border border-primary/10 shadow-editorial-sm space-y-4">
+            {/* Nearby Services */}
+            <div className="bg-surface-container-lowest rounded-xl p-6 border border-primary/12 space-y-4">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-primary/10">
                 <div>
                   <span className="text-label-caps uppercase text-secondary">
-                    On-Route Support
+                    Local Support
                   </span>
                   <h2 className="font-serif text-headline-sm text-primary">
                     Nearby Services ({nearbyServices.length})
@@ -469,28 +484,25 @@ export function DestinationDetailPage() {
                 </div>
                 <Link
                   to="/services"
-                  className="text-label-md text-secondary hover:underline font-semibold"
+                  className="text-label-md text-secondary hover:text-primary underline font-semibold"
                 >
-                  View All
+                  Directory
                 </Link>
               </div>
 
               {nearbyServices.length === 0 ? (
                 <p className="text-body-sm text-on-surface-variant">
-                  No local support records are currently linked to this destination.
+                  No local support records are linked to this destination.
                 </p>
               ) : (
-                <div className="space-y-3">
+                <div className="divide-y divide-primary/10">
                   {nearbyServices.map((svc) => {
                     const catLabel =
                       SERVICE_CATEGORIES.find((c) => c.value === svc.category)
                         ?.label || svc.category;
                     return (
-                      <div
-                        key={svc.id}
-                        className="p-4 rounded-xl bg-ivory border border-primary/10 space-y-2"
-                      >
-                        <div className="flex flex-wrap items-center gap-1.5">
+                      <div key={svc.id} className="py-4 first:pt-0 last:pb-0 space-y-2">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-secondary">
                             {catLabel}
                           </span>
@@ -499,20 +511,20 @@ export function DestinationDetailPage() {
                             isDemoData={svc.isDemoData}
                           />
                         </div>
-                        <h3 className="font-sans text-label-lg text-primary">
+                        <h3 className="text-label-lg text-primary leading-snug">
                           {svc.name}
                         </h3>
                         <FacilityStatusBadge
                           status={svc.accessibilityConfirmed || "unknown"}
                           compact
                         />
-                        <p className="text-body-sm text-on-surface-variant">
+                        <p className="text-body-sm text-on-surface-variant leading-relaxed">
                           {svc.accessibilityNotes}
                         </p>
-                        <div className="pt-1.5 border-t border-primary/10 flex items-start gap-1.5 text-[12px] text-on-surface-variant">
-                          <Phone className="w-3.5 h-3.5 text-secondary shrink-0 mt-0.5" />
+                        <p className="flex items-start gap-1.5 text-[12px] text-on-surface-variant">
+                          <Phone className="w-3.5 h-3.5 text-secondary shrink-0 mt-0.5" aria-hidden="true" />
                           <span>{svc.contactInfo}</span>
-                        </div>
+                        </p>
                       </div>
                     );
                   })}

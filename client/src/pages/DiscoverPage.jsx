@@ -8,8 +8,6 @@ import {
   BookmarkPlus,
   Check,
   CheckCircle2,
-  Compass,
-  Eye,
   Filter,
   HelpCircle,
   Loader2,
@@ -24,7 +22,6 @@ import { useTrips } from "@/context/TripsContext";
 import { DestinationImage } from "@/components/DestinationImage";
 import {
   DataProvenanceBadge,
-  FacilityStatusBadge,
   MatchCategoryBadge,
 } from "@/components/StatusBadge";
 import { SriLankaMap } from "@/components/SriLankaMap";
@@ -32,6 +29,7 @@ import {
   ACCESSIBILITY_KEYS,
   ACCESSIBILITY_META,
   BUDGET_TIERS,
+  BUDGET_TIER_LABELS,
   INTEREST_OPTIONS,
   TRANSPORT_MODES,
   getDestinationImage,
@@ -40,7 +38,7 @@ import { cn, formatCostRange } from "@/lib/utils";
 
 const REGION_OPTIONS = [
   { value: "", label: "All Regions" },
-  { value: "Eastern Province", label: "Eastern Province (Pasikudah, Batticaloa, Trinco, Ampara)" },
+  { value: "Eastern Province", label: "Eastern Province (Pasikudah, Batticaloa, Trinco)" },
   { value: "North Central Province", label: "North Central (Polonnaruwa UNESCO)" },
   { value: "Uva Province", label: "Uva Highlands (Ella)" },
   { value: "Eastern-Uva Border", label: "Eastern-Uva Border (Gal Oya)" },
@@ -57,7 +55,6 @@ export function DiscoverPage() {
     resetTravellerProfile,
   } = useTrips();
 
-  // Sync URL query params into shared traveller profile when explicitly navigated with filters
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
 
   useEffect(() => {
@@ -165,7 +162,6 @@ export function DiscoverPage() {
     setSearchParams({});
   };
 
-  // Apply keyword search & strict region filter (optional narrow) client-side on top of CompassMatch groups
   const filterItem = useCallback(
     (item) => {
       const dest = item.destination || {};
@@ -222,32 +218,31 @@ export function DiscoverPage() {
 
   const renderFilterControls = () => (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-primary/10">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-secondary" strokeWidth={2} />
-          <span className="font-serif text-headline-sm text-primary">
-            CompassMatch Filters
-          </span>
+          <SlidersHorizontal className="w-4 h-4 text-secondary" strokeWidth={1.75} aria-hidden="true" />
+          <h2 className="font-serif text-[19px] font-semibold text-primary">
+            Traveller Filters
+          </h2>
         </div>
         <button
           type="button"
           onClick={resetAllFilters}
-          className="text-label-md text-secondary hover:underline font-semibold"
+          className="text-label-md text-secondary hover:text-primary underline font-semibold"
         >
-          Reset All
+          Reset
         </button>
       </div>
 
-      {/* Critical Accessibility Requirements */}
-      <div className="space-y-2.5">
-        <span className="text-label-caps uppercase tracking-wider text-secondary block">
-          Accessibility Requirements (Hard Gate)
-        </span>
-        <p className="text-[12px] text-on-surface-variant">
-          Unavailable facilities block a destination into Incompatible; unknown facilities flag Needs Verification.
+      {/* Hard Gate Accessibility Requirements */}
+      <fieldset className="space-y-2">
+        <legend className="text-label-caps uppercase tracking-wider text-primary block">
+          Required Accessibility (Hard Gate)
+        </legend>
+        <p className="text-[12px] text-on-surface-variant leading-relaxed">
+          Unavailable features move a site to Incompatible; unknown features move it to Needs Verification.
         </p>
-        <div className="space-y-2 pt-1">
+        <div className="space-y-1.5 pt-1">
           {ACCESSIBILITY_KEYS.map((key) => {
             const meta = ACCESSIBILITY_META[key];
             const checked = requiredAccessibility.includes(key);
@@ -255,9 +250,9 @@ export function DiscoverPage() {
               <label
                 key={key}
                 className={cn(
-                  "flex items-start gap-2.5 p-2.5 rounded-lg cursor-pointer border transition-colors",
+                  "flex items-start gap-2.5 p-2.5 rounded-md cursor-pointer border transition-colors",
                   checked
-                    ? "bg-surface-container-low border-secondary/35"
+                    ? "bg-surface-container-low border-secondary/40"
                     : "bg-ivory/60 border-transparent hover:bg-ivory"
                 )}
               >
@@ -274,40 +269,38 @@ export function DiscoverPage() {
             );
           })}
         </div>
-      </div>
+      </fieldset>
 
       {/* Region Selector */}
-      <div className="space-y-2">
-        <span className="text-label-caps uppercase tracking-wider text-outline block">
-          Provincial Region
-        </span>
-        <div className="space-y-1 pt-1">
-          {REGION_OPTIONS.map((opt) => (
-            <label
-              key={opt.value || "all"}
-              className="flex items-start gap-2.5 py-1.5 px-2 rounded-lg cursor-pointer hover:bg-ivory text-body-sm text-on-surface-variant"
-            >
-              <input
-                type="radio"
-                name="discover-region"
-                checked={preferredRegion === opt.value}
-                onChange={() => setPreferredRegion(opt.value)}
-                className="mt-1 accent-primary-container shrink-0"
-              />
-              <span className={preferredRegion === opt.value ? "text-primary font-semibold" : ""}>
-                {opt.label}
-              </span>
-            </label>
-          ))}
-        </div>
-      </div>
+      <fieldset className="space-y-1.5 pt-4 border-t border-primary/10">
+        <legend className="text-label-caps uppercase tracking-wider text-on-surface-variant block mb-1">
+          Region
+        </legend>
+        {REGION_OPTIONS.map((opt) => (
+          <label
+            key={opt.value || "all"}
+            className="flex items-start gap-2.5 py-1.5 px-2 rounded-md cursor-pointer hover:bg-ivory text-body-sm text-on-surface-variant"
+          >
+            <input
+              type="radio"
+              name="discover-region"
+              checked={preferredRegion === opt.value}
+              onChange={() => setPreferredRegion(opt.value)}
+              className="mt-1 accent-primary-container shrink-0"
+            />
+            <span className={preferredRegion === opt.value ? "text-primary font-semibold" : ""}>
+              {opt.label}
+            </span>
+          </label>
+        ))}
+      </fieldset>
 
-      {/* Category / Interest Filter */}
-      <div className="space-y-2">
-        <span className="text-label-caps uppercase tracking-wider text-outline block">
-          Categories &amp; Interests
-        </span>
-        <div className="flex flex-wrap gap-1.5 pt-1">
+      {/* Interests */}
+      <fieldset className="space-y-2 pt-4 border-t border-primary/10">
+        <legend className="text-label-caps uppercase tracking-wider text-on-surface-variant block mb-1">
+          Interests (35 pts weight)
+        </legend>
+        <div className="flex flex-wrap gap-1.5">
           {INTEREST_OPTIONS.map((cat) => {
             const active = selectedCategories.includes(cat.value);
             return (
@@ -317,26 +310,26 @@ export function DiscoverPage() {
                 onClick={() => toggleCategory(cat.value)}
                 aria-pressed={active}
                 className={cn(
-                  "px-2.5 py-1.5 rounded-full text-label-md border transition-colors inline-flex items-center gap-1",
+                  "px-2.5 py-1.5 rounded-md text-label-md border transition-colors inline-flex items-center gap-1",
                   active
                     ? "bg-primary-container text-on-primary border-primary-container"
                     : "bg-ivory text-on-surface-variant border-primary/15 hover:bg-surface-container"
                 )}
               >
-                {active && <Check className="w-3 h-3" />}
+                {active && <Check className="w-3 h-3" aria-hidden="true" />}
                 <span>{cat.label}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </fieldset>
 
-      {/* Transport Mode */}
-      <div className="space-y-2">
-        <span className="text-label-caps uppercase tracking-wider text-outline block">
-          Transport Preference
-        </span>
-        <div className="grid grid-cols-2 gap-1.5 pt-1">
+      {/* Transport */}
+      <fieldset className="space-y-2 pt-4 border-t border-primary/10">
+        <legend className="text-label-caps uppercase tracking-wider text-on-surface-variant block mb-1">
+          Transport (20 pts weight)
+        </legend>
+        <div className="grid grid-cols-2 gap-1.5">
           {TRANSPORT_MODES.map((mode) => {
             const active = preferredTransport === mode.value;
             return (
@@ -346,10 +339,10 @@ export function DiscoverPage() {
                 onClick={() => setPreferredTransport(mode.value)}
                 aria-pressed={active}
                 className={cn(
-                  "py-2 px-2.5 text-center rounded-lg text-label-md border transition-colors",
+                  "py-2 px-2 text-center rounded-md text-label-md border transition-colors",
                   active
                     ? "bg-primary-container text-on-primary border-primary-container"
-                    : "bg-ivory text-on-surface-variant border-primary/10 hover:bg-surface-container"
+                    : "bg-ivory text-on-surface-variant border-primary/12 hover:bg-surface-container"
                 )}
               >
                 {mode.label}
@@ -357,14 +350,14 @@ export function DiscoverPage() {
             );
           })}
         </div>
-      </div>
+      </fieldset>
 
-      {/* Budget Preference */}
-      <div className="space-y-2">
-        <span className="text-label-caps uppercase tracking-wider text-outline block">
-          Budget Tier
-        </span>
-        <div className="grid grid-cols-3 gap-1.5 pt-1">
+      {/* Budget */}
+      <fieldset className="space-y-2 pt-4 border-t border-primary/10">
+        <legend className="text-label-caps uppercase tracking-wider text-on-surface-variant block mb-1">
+          Daily Budget (25 pts weight)
+        </legend>
+        <div className="grid grid-cols-3 gap-1.5">
           {BUDGET_TIERS.map((tier) => {
             const active = budgetTier === tier.value;
             return (
@@ -374,10 +367,10 @@ export function DiscoverPage() {
                 onClick={() => setBudgetTier(tier.value)}
                 aria-pressed={active}
                 className={cn(
-                  "py-2 text-center rounded-lg text-label-md border transition-colors",
+                  "py-2 text-center rounded-md text-label-md border transition-colors",
                   active
                     ? "bg-primary text-on-primary border-primary"
-                    : "bg-ivory text-on-surface-variant border-primary/10 hover:bg-surface-container"
+                    : "bg-ivory text-on-surface-variant border-primary/12 hover:bg-surface-container"
                 )}
               >
                 {tier.label}
@@ -385,86 +378,55 @@ export function DiscoverPage() {
             );
           })}
         </div>
-      </div>
+      </fieldset>
     </div>
   );
 
   return (
     <div className="flex flex-col w-full">
-      {/* Editorial Header & Dynamic Search Canvas (Stitch Screen 2) */}
-      <section className="w-full bg-ivory border-b border-primary/10 px-margin-mobile md:px-margin py-space-xl">
-        <div className="max-w-[1360px] mx-auto flex flex-col gap-6">
-          <div className="flex items-center gap-2 text-on-surface-variant text-label-md tracking-wider uppercase">
-            <span className="text-secondary font-bold">CeylonCompass</span>
-            <span className="text-outline-variant">/</span>
-            <span>Destination Intelligence</span>
-            <span className="text-outline-variant">/</span>
-            <span className="text-primary font-semibold">CompassMatch Explorer</span>
+      {/* Editorial Header */}
+      <section className="w-full bg-ivory border-b border-primary/10 px-margin-mobile md:px-margin py-10">
+        <div className="max-w-[1360px] mx-auto space-y-6">
+          <div className="max-w-3xl space-y-2.5">
+            <p className="text-label-caps uppercase tracking-widest text-secondary">
+              CompassMatch Destination Screening
+            </p>
+            <h1 className="font-serif text-display-lg-mobile md:text-display-lg text-primary tracking-tight">
+              Explore Sri Lanka, Screened Against Your Needs
+            </h1>
+            <p className="text-body-lg text-on-surface-variant leading-relaxed">
+              Every destination is evaluated against your required facilities first, then scored out of 100 across interests, budget, transport, and audit confidence.
+            </p>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-3xl space-y-2">
-              <h1 className="font-serif text-display-lg-mobile md:text-display-lg text-primary tracking-tight">
-                Explore Sri Lanka: Matched to Your Real Journey
-              </h1>
-              <p className="text-body-lg text-on-surface-variant leading-relaxed">
-                Every destination is evaluated deterministically against your mobility, sensory, budget, and transport preferences—grouped transparently into Recommended Matches, Needs Verification, and Incompatible.
-              </p>
-            </div>
-
-            {/* Live Match Summary Counter */}
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-surface-container-lowest border border-primary/10 shadow-editorial-sm self-start lg:self-auto shrink-0">
-              <div className="w-12 h-12 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary">
-                <SlidersHorizontal className="w-6 h-6" strokeWidth={1.75} />
-              </div>
-              <div className="tabular-nums">
-                <div className="font-serif text-headline-sm text-primary flex items-baseline gap-1.5">
-                  <span>{grouped.all.length}</span>
-                  <span className="font-sans text-body-sm text-on-surface-variant font-normal">
-                    Evaluated Sites
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 text-label-md mt-0.5">
-                  <span className="text-verified font-semibold">
-                    {grouped.compatible.length} Recommended
-                  </span>
-                  <span className="text-caution font-semibold">
-                    {grouped.needsVerification.length} Verify
-                  </span>
-                  <span className="text-error font-semibold">
-                    {grouped.incompatible.length} Blocked
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Search Bar + Quick Select Chips */}
-          <div className="w-full bg-surface-container-lowest rounded-xl p-4 border border-primary/12 shadow-editorial-sm flex flex-col gap-3.5">
+          {/* Search Bar & Quick Access Requirements */}
+          <div className="bg-surface-container-lowest rounded-xl p-4 border border-primary/12 space-y-3">
             <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
               <div className="relative flex-1 flex items-center">
+                <label htmlFor="destination-search-input" className="sr-only">
+                  Search destinations by name, district, or keyword
+                </label>
                 <Search
-                  className="w-5 h-5 text-outline absolute left-4"
+                  className="w-5 h-5 text-outline absolute left-3.5"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <input
                   id="destination-search-input"
-                  type="text"
+                  type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by destination, district, or keyword (e.g. Pasikudah, Batticaloa, Polonnaruwa, lagoon, wildlife)..."
-                  aria-label="Search destinations"
-                  className="w-full pl-12 pr-10 h-12 rounded-lg bg-ivory border border-primary/15 text-primary placeholder:text-outline text-body-md focus:outline-none focus:ring-2 focus:ring-lagoon focus:border-lagoon transition-all"
+                  placeholder="Search Pasikudah, Batticaloa, Polonnaruwa, Ella, lagoon, wildlife…"
+                  className="w-full pl-11 pr-9 h-12 rounded-md bg-ivory border border-primary/15 text-primary placeholder:text-outline text-body-md focus:border-lagoon"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="absolute right-3 p-1 rounded text-outline hover:text-primary"
+                    aria-label="Clear search query"
+                    className="absolute right-2.5 p-1.5 rounded text-on-surface-variant hover:text-primary"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -473,47 +435,33 @@ export function DiscoverPage() {
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(true)}
-                  className="lg:hidden h-12 px-4 rounded-lg bg-surface-container-high text-on-surface text-label-lg inline-flex items-center gap-2 hover:bg-surface-container"
+                  className="lg:hidden h-12 px-4 rounded-md bg-surface-container text-primary border border-primary/15 text-label-lg inline-flex items-center gap-2"
                 >
-                  <Filter className="w-4 h-4" />
+                  <Filter className="w-4 h-4" aria-hidden="true" />
                   <span>Filters ({activeFilterCount})</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={runMatch}
-                  className="h-12 px-6 rounded-lg bg-primary-container text-on-primary text-label-lg inline-flex items-center justify-center gap-2 hover:bg-primary transition-colors shadow-sm"
+                <Link
+                  to="/planner"
+                  className="h-12 px-5 rounded-md bg-primary-container text-on-primary text-label-lg inline-flex items-center justify-center gap-2 hover:bg-primary transition-colors"
                 >
-                  <Compass className="w-4 h-4 text-secondary-fixed" />
-                  <span>Recalculate Match</span>
-                </button>
+                  <span>Build Itinerary</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
               </div>
             </div>
 
-            {/* Quick Access Chips */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-              <span className="text-label-caps uppercase tracking-wider text-outline shrink-0 mr-1">
-                Quick Requirements:
+            {/* Quick Requirement Toggles */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+              <span className="text-label-caps uppercase tracking-wider text-on-surface-variant shrink-0 mr-1">
+                Hard Gates:
               </span>
-              <button
-                type="button"
-                onClick={() => setPreferredRegion("")}
-                className={cn(
-                  "px-3.5 py-1.5 rounded-full text-label-md inline-flex items-center gap-1.5 shrink-0 border transition-colors",
-                  preferredRegion === ""
-                    ? "bg-primary text-on-primary border-primary"
-                    : "bg-ivory text-on-surface-variant border-primary/15 hover:bg-surface-container"
-                )}
-              >
-                {preferredRegion === "" && <Check className="w-3.5 h-3.5" />}
-                <span>All Regions</span>
-              </button>
-
               {[
                 { key: "stepFreeAccess", label: "Step-Free Entry" },
                 { key: "wheelchairRestroom", label: "Wheelchair Restroom" },
                 { key: "pavedLowGradientPaths", label: "Paved Low-Gradient" },
                 { key: "sensoryQuietZones", label: "Sensory Quiet" },
                 { key: "accessibleParkingDropoff", label: "Accessible Drop-Off" },
+                { key: "tactileOrAudioGuides", label: "Tactile / Audio Guides" },
               ].map((chip) => {
                 const active = requiredAccessibility.includes(chip.key);
                 return (
@@ -523,13 +471,13 @@ export function DiscoverPage() {
                     onClick={() => toggleAccessibility(chip.key)}
                     aria-pressed={active}
                     className={cn(
-                      "px-3.5 py-1.5 rounded-full text-label-md inline-flex items-center gap-1.5 shrink-0 border transition-colors",
+                      "px-3 py-1.5 rounded-md text-label-md inline-flex items-center gap-1.5 shrink-0 border transition-colors",
                       active
                         ? "bg-primary-container text-on-primary border-primary-container"
                         : "bg-ivory text-on-surface-variant border-primary/15 hover:bg-surface-container"
                     )}
                   >
-                    {active && <Check className="w-3.5 h-3.5" />}
+                    {active && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
                     <span>{chip.label}</span>
                   </button>
                 );
@@ -539,42 +487,95 @@ export function DiscoverPage() {
         </div>
       </section>
 
-      {/* Selected Stops Action Bar */}
+      {/* Selected Stops Tray */}
       {selectedDestinationIds.length > 0 && (
         <div className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin pt-6">
-          <div className="p-4 rounded-xl bg-primary-container text-on-primary flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-editorial-sm">
+          <div
+            role="status"
+            aria-live="polite"
+            className="p-4 rounded-lg bg-primary-container text-on-primary flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
             <div className="flex items-center gap-2.5 text-body-sm">
-              <BookmarkCheck className="w-5 h-5 text-secondary-fixed shrink-0" />
+              <BookmarkCheck className="w-5 h-5 text-secondary-fixed shrink-0" aria-hidden="true" />
               <span>
                 <strong>{selectedDestinationIds.length}</strong>{" "}
                 {selectedDestinationIds.length === 1 ? "destination" : "destinations"}{" "}
-                selected for your custom itinerary.
+                shortlisted for your trip plan.
               </span>
             </div>
             <button
               type="button"
               onClick={() => navigate("/planner")}
-              className="h-10 px-5 rounded-lg bg-terracotta text-white text-label-md hover:bg-terracotta-dark transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
+              className="h-10 px-5 rounded-md bg-terracotta text-white text-label-md hover:bg-terracotta-dark transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
             >
-              <span>Continue to Trip Planner</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Generate Itinerary With Shortlist</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
 
       {/* Main Exploration Workspace */}
-      <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-space-xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Desktop Left Filter Sidebar (3 cols) */}
-          <aside className="hidden lg:block lg:col-span-3 sticky top-24 bg-surface-container-lowest p-5 rounded-xl border border-primary/10 shadow-editorial-sm">
+      <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          {/* Desktop Left Filter Sidebar */}
+          <aside className="hidden lg:block lg:col-span-3 sticky top-24 bg-surface-container-lowest p-5 rounded-xl border border-primary/12">
             {renderFilterControls()}
           </aside>
 
-          {/* Right Workspace (9 cols) -> Cards Stream + Synchronized Map */}
-          <div className="col-span-1 lg:col-span-9">
+          {/* Right Workspace */}
+          <div className="col-span-1 lg:col-span-9 space-y-6">
+            {/* Interactive 3-Group CompassMatch Summary & Anchor Bar */}
+            <nav
+              aria-label="CompassMatch suitability tiers"
+              aria-live="polite"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+            >
+              <a
+                href="#group-recommended"
+                className="p-3.5 rounded-lg bg-surface-container-lowest border border-primary/12 border-l-4 border-l-[#1F6F50] hover:bg-ivory transition-colors flex items-center justify-between gap-3"
+              >
+                <span className="inline-flex items-center gap-2 text-label-lg text-[#14533B]">
+                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Recommended</span>
+                </span>
+                <span className="font-serif text-headline-sm text-primary tabular-nums">
+                  {grouped.compatible.length}
+                </span>
+              </a>
+
+              <a
+                href="#group-needs-verification"
+                className="p-3.5 rounded-lg bg-surface-container-lowest border border-primary/12 border-l-4 border-l-[#B86B14] hover:bg-ivory transition-colors flex items-center justify-between gap-3"
+              >
+                <span className="inline-flex items-center gap-2 text-label-lg text-[#7A4406]">
+                  <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Needs Verification</span>
+                </span>
+                <span className="font-serif text-headline-sm text-primary tabular-nums">
+                  {grouped.needsVerification.length}
+                </span>
+              </a>
+
+              <a
+                href="#group-incompatible"
+                className="p-3.5 rounded-lg bg-surface-container-lowest border border-primary/12 border-l-4 border-l-error hover:bg-ivory transition-colors flex items-center justify-between gap-3"
+              >
+                <span className="inline-flex items-center gap-2 text-label-lg text-[#8C1818]">
+                  <Ban className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Incompatible</span>
+                </span>
+                <span className="font-serif text-headline-sm text-primary tabular-nums">
+                  {grouped.incompatible.length}
+                </span>
+              </a>
+            </nav>
+
             {error && (
-              <div className="mb-6 p-4 rounded-xl bg-error-container/50 border border-error/25 text-on-error-container flex items-center justify-between gap-4">
+              <div
+                role="alert"
+                className="p-4 rounded-lg bg-[#FDECE9] border border-error/25 text-[#8C1818] flex items-center justify-between gap-4"
+              >
                 <span className="text-body-sm">{error}</span>
                 <button
                   type="button"
@@ -587,72 +588,75 @@ export function DiscoverPage() {
             )}
 
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-              {/* 3-Group CompassMatch Results Column (7 cols on XL) */}
-              <div className="xl:col-span-7 space-y-10">
+              {/* 3-Group CompassMatch Stream */}
+              <div className="xl:col-span-7 space-y-12">
                 {loading ? (
-                  <div className="py-16 flex flex-col items-center justify-center gap-3 bg-surface-container-lowest rounded-xl border border-primary/10">
-                    <Loader2 className="w-7 h-7 animate-spin text-secondary" />
+                  <div
+                    role="status"
+                    className="py-16 flex flex-col items-center justify-center gap-3 bg-surface-container-lowest rounded-xl border border-primary/10"
+                  >
+                    <Loader2 className="w-6 h-6 animate-spin text-secondary" aria-hidden="true" />
                     <p className="text-body-sm text-on-surface-variant">
-                      Evaluating destinations with CompassMatch...
+                      Screening Sri Lanka destinations against your requirements…
                     </p>
                   </div>
                 ) : grouped.all.length === 0 ? (
                   <div className="p-10 text-center bg-surface-container-lowest rounded-xl border border-primary/10 space-y-3">
                     <h2 className="font-serif text-headline-sm text-primary">
-                      No destinations match your search query
+                      No destinations match your search
                     </h2>
                     <p className="text-body-sm text-on-surface-variant">
-                      Try clearing your text search or selecting All Regions to see all evaluated Sri Lanka destinations.
+                      Clear your keyword filter or switch back to All Regions to view all 10 audited Sri Lanka sites.
                     </p>
                     <button
                       type="button"
                       onClick={resetAllFilters}
-                      className="h-11 px-5 rounded-lg bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors"
+                      className="h-11 px-5 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors"
                     >
-                      Reset Filters
+                      Reset All Filters
                     </button>
                   </div>
                 ) : (
                   <>
-                    {/* GROUP 1: RECOMMENDED MATCHES */}
                     <MatchGroupSection
                       id="group-recommended"
                       title="Recommended Matches"
-                      subtitle="All selected critical accessibility requirements are confirmed safe."
+                      subtitle="Every required accessibility facility you selected is confirmed on record."
                       count={grouped.compatible.length}
                       tone="verified"
-                      emptyText="No destinations currently satisfy every selected requirement with confirmed access. Try adjusting requirements or check Needs Verification below."
+                      emptyText="Zero destinations have every selected requirement confirmed. Relax one requirement or review Needs Verification below."
                       items={grouped.compatible}
+                      requiredAccessibility={requiredAccessibility}
                       selectedPinId={selectedPinId}
                       selectedDestinationIds={selectedDestinationIds}
                       onFocusCard={setSelectedPinId}
                       onToggleSelect={toggleSelectedDestination}
                     />
 
-                    {/* GROUP 2: NEEDS VERIFICATION */}
                     <MatchGroupSection
                       id="group-needs-verification"
                       title="Needs Verification"
-                      subtitle="No hard barriers detected, but one or more required facilities are marked unknown — verify locally before travel."
+                      subtitle="No confirmed barriers, but at least one required facility is marked unknown and must be verified locally before arrival."
                       count={grouped.needsVerification.length}
                       tone="caution"
-                      emptyText="No destinations fall in the Needs Verification tier for your current requirements."
+                      emptyText="No destinations fall under Needs Verification for your current filter set."
                       items={grouped.needsVerification}
+                      requiredAccessibility={requiredAccessibility}
                       selectedPinId={selectedPinId}
                       selectedDestinationIds={selectedDestinationIds}
                       onFocusCard={setSelectedPinId}
                       onToggleSelect={toggleSelectedDestination}
                     />
 
-                    {/* GROUP 3: INCOMPATIBLE */}
                     <MatchGroupSection
                       id="group-incompatible"
                       title="Incompatible"
-                      subtitle="Blocked by critical accessibility requirements. A high scenic or budget score never overrides physical safety."
+                      subtitle="Excluded because one or more required facilities are confirmed unavailable. Scenic or budget scores never override accessibility safety."
                       count={grouped.incompatible.length}
                       tone="error"
-                      emptyText="No destinations are blocked by your current accessibility requirements."
+                      emptyText="No destinations are blocked by your current accessibility gates."
                       items={grouped.incompatible}
+                      requiredAccessibility={requiredAccessibility}
                       selectedPinId={selectedPinId}
                       selectedDestinationIds={selectedDestinationIds}
                       onFocusCard={setSelectedPinId}
@@ -662,8 +666,8 @@ export function DiscoverPage() {
                 )}
               </div>
 
-              {/* Right Synchronized Map Column (5 cols on XL) */}
-              <div className="xl:col-span-5 sticky top-24 space-y-5">
+              {/* Right Synchronized Map */}
+              <div className="xl:col-span-5 sticky top-24 space-y-4">
                 <SriLankaMap
                   items={grouped.all}
                   selectedId={selectedPinId}
@@ -671,23 +675,21 @@ export function DiscoverPage() {
                   onResetSelection={() => setSelectedPinId(null)}
                 />
 
-                <div className="bg-primary-container text-on-primary p-5 rounded-xl space-y-3 shadow-editorial-sm">
-                  <div className="flex items-center gap-2">
-                    <Compass className="w-5 h-5 text-secondary-container" />
-                    <h3 className="font-serif text-[18px] text-on-primary">
-                      Turn Matches Into a Day-by-Day Plan
-                    </h3>
-                  </div>
-                  <p className="text-body-sm text-on-primary-container leading-relaxed">
-                    Carry your current accessibility profile ({requiredAccessibility.length} required{" "}
-                    {requiredAccessibility.length === 1 ? "facility" : "facilities"}) straight into the AI Trip Planner with Smart Trip Rescue support.
+                <div className="bg-ivory p-5 rounded-xl border border-primary/12 space-y-3">
+                  <h3 className="font-serif text-[19px] font-semibold text-primary">
+                    Ready to sequence your route?
+                  </h3>
+                  <p className="text-body-sm text-on-surface-variant leading-relaxed">
+                    Your active preferences ({requiredAccessibility.length}{" "}
+                    {requiredAccessibility.length === 1 ? "hard gate" : "hard gates"},{" "}
+                    {budgetTier} budget) carry directly into the Trip Planner.
                   </p>
                   <Link
                     to="/planner"
-                    className="w-full h-11 rounded-lg bg-secondary-container text-on-secondary-fixed text-label-lg hover:bg-primary-fixed transition-colors inline-flex items-center justify-center gap-2"
+                    className="w-full h-11 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors inline-flex items-center justify-center gap-2"
                   >
-                    <span>Open Trip Planner</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>Continue to Trip Planner</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -714,9 +716,9 @@ export function DiscoverPage() {
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
                 aria-label="Close filters"
-                className="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container"
+                className="w-11 h-11 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             {renderFilterControls()}
@@ -724,9 +726,9 @@ export function DiscoverPage() {
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="w-full h-12 rounded-lg bg-primary-container text-on-primary text-label-lg"
+                className="w-full h-12 rounded-md bg-primary-container text-on-primary text-label-lg"
               >
-                Show Results ({grouped.all.length})
+                View {grouped.all.length} Destinations
               </button>
             </div>
           </div>
@@ -744,68 +746,61 @@ function MatchGroupSection({
   tone,
   emptyText,
   items,
+  requiredAccessibility,
   selectedPinId,
   selectedDestinationIds,
   onFocusCard,
   onToggleSelect,
 }) {
-  const toneStyles = {
+  const toneMeta = {
     verified: {
       icon: ShieldCheck,
-      badge: "bg-verified-tint text-verified border-verified/25",
-      bar: "border-l-verified",
+      accent: "text-[#14533B]",
+      rule: "border-[#1F6F50]/35",
     },
     caution: {
       icon: HelpCircle,
-      badge: "bg-caution-tint text-caution border-caution/30",
-      bar: "border-l-caution",
+      accent: "text-[#7A4406]",
+      rule: "border-[#B86B14]/40",
     },
     error: {
       icon: Ban,
-      badge: "bg-error-container/70 text-on-error-container border-error/30",
-      bar: "border-l-error",
+      accent: "text-[#8C1818]",
+      rule: "border-error/40",
     },
   }[tone];
 
-  const Icon = toneStyles.icon;
+  const Icon = toneMeta.icon;
 
   return (
-    <section id={id} className="space-y-4">
-      <div
-        className={cn(
-          "p-4 rounded-xl bg-surface-container-lowest border border-primary/10 border-l-4 shadow-editorial-sm",
-          toneStyles.bar
-        )}
-      >
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2.5">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-label-md",
-                toneStyles.badge
-              )}
-            >
-              <Icon className="w-4 h-4" strokeWidth={2} />
-              <span>{title}</span>
-            </span>
+    <section id={id} className="space-y-4 scroll-mt-24">
+      <header className={cn("pb-3 border-b-2", toneMeta.rule)}>
+        <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Icon className={cn("w-5 h-5 shrink-0", toneMeta.accent)} strokeWidth={2} aria-hidden="true" />
+            <h2 className="font-serif text-headline-lg-mobile text-primary">
+              {title}
+            </h2>
           </div>
-          <span className="text-numerical-data text-primary tabular-nums">
-            {count} {count === 1 ? "destination" : "destinations"}
+          <span className="text-label-md text-on-surface-variant tabular-nums">
+            {count} {count === 1 ? "site" : "sites"}
           </span>
         </div>
-        <p className="text-body-sm text-on-surface-variant mt-2">{subtitle}</p>
-      </div>
+        <p className="text-body-sm text-on-surface-variant mt-1">{subtitle}</p>
+      </header>
 
       {items.length === 0 ? (
-        <div className="p-5 rounded-xl bg-ivory border border-primary/10 text-body-sm text-on-surface-variant">
+        <div className="p-5 rounded-lg bg-ivory border border-primary/10 text-body-sm text-on-surface-variant">
           {emptyText}
         </div>
       ) : (
-        <div className="space-y-5">
-          {items.map((item) => (
+        <div className="space-y-6">
+          {items.map((item, idx) => (
             <MatchDestinationCard
               key={item.destinationId}
               item={item}
+              eagerImage={idx < 3}
+              requiredAccessibility={requiredAccessibility}
               isFocused={selectedPinId === item.destinationId}
               isSelected={selectedDestinationIds.includes(item.destinationId)}
               onFocus={() => onFocusCard(item.destinationId)}
@@ -820,6 +815,8 @@ function MatchGroupSection({
 
 function MatchDestinationCard({
   item,
+  eagerImage = false,
+  requiredAccessibility,
   isFocused,
   isSelected,
   onFocus,
@@ -828,194 +825,243 @@ function MatchDestinationCard({
   const dest = item.destination || {};
   const imgMeta = getDestinationImage(item.destinationId);
 
+  // Separate confirmed required facilities vs non-facility match explanations
+  const satisfiedRequired = (requiredAccessibility || []).filter(
+    (k) => dest.accessibility?.[k] === "confirmed"
+  );
+  const matchReasons = (item.explanations || []).filter(
+    (exp) => !exp.startsWith("Confirmed required facility:")
+  );
+  const nonDemoWarnings = (item.warnings || []).filter(
+    (w) =>
+      !w.startsWith("Blocked by critical accessibility") &&
+      !w.startsWith("Required facility status is unknown:")
+  );
+
+  // Unknown attributes (both required and general so nothing unknown is ever hidden)
+  const unknownRequired = item.unknownRequiredAttributes || [];
+  const otherUnknown = (item.unknownAttributes || []).filter(
+    (k) => !unknownRequired.includes(k)
+  );
+
+  const bd = item.breakdown || {};
+
   return (
     <article
       id={`dest-card-${item.destinationId}`}
       onClick={onFocus}
       className={cn(
-        "bg-surface-container-lowest rounded-xl overflow-hidden border transition-all duration-300 flex flex-col group shadow-editorial-sm hover:shadow-editorial-md",
+        "bg-surface-container-lowest rounded-xl overflow-hidden border transition-colors flex flex-col",
         isFocused
-          ? "border-lagoon ring-2 ring-lagoon/35"
+          ? "border-lagoon ring-2 ring-lagoon/30"
           : item.matchCategory === "incompatible"
-            ? "border-error/25"
-            : "border-primary/12"
+            ? "border-error/30"
+            : "border-primary/12 hover:border-primary/25"
       )}
     >
-      {/* Image Header */}
-      <div className="relative w-full h-52 bg-surface-container overflow-hidden">
+      {/* Editorial 16:9 Photograph */}
+      <div className="relative w-full aspect-[16/9] bg-surface-container overflow-hidden">
         <DestinationImage
           destinationId={item.destinationId}
           name={item.destinationName}
-          className={cn(
-            "transition-transform duration-700 group-hover:scale-105",
-            item.matchCategory === "incompatible" && "saturate-[0.7]"
-          )}
+          loading={eagerImage ? "eager" : "lazy"}
+          className={cn(item.matchCategory === "incompatible" && "saturate-[0.65]")}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-primary/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-primary/75 via-primary/15 to-transparent" />
 
-        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
-          <MatchCategoryBadge
-            category={item.matchCategory}
-            score={item.score}
-          />
+        <div className="absolute top-3 left-3">
+          <MatchCategoryBadge category={item.matchCategory} score={item.score} />
         </div>
 
-        <div className="absolute top-3 right-3 px-3 py-1 rounded bg-primary-container/85 backdrop-blur-sm text-on-primary text-label-md">
-          {item.region}
-        </div>
-
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-on-primary">
+        <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-end justify-between gap-2 text-on-primary">
           <span className="text-label-md inline-flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-secondary-fixed" />
-            {item.district} • {imgMeta.tag}
+            <MapPin className="w-3.5 h-3.5 text-secondary-fixed shrink-0" aria-hidden="true" />
+            <span>
+              {item.region} · {item.district}
+            </span>
           </span>
-          <span className="text-numerical-data tabular-nums shrink-0">
+          <span className="text-numerical-data tabular-nums">
             {formatCostRange(dest.estimatedDailyCostLKR)}
+            {dest.recommendedDurationHours ? ` · ~${dest.recommendedDurationHours}h` : ""}
           </span>
         </div>
       </div>
 
-      {/* Card Body */}
-      <div className="p-5 flex flex-col gap-4">
+      {/* Editorial Dossier Body */}
+      <div className="p-5 sm:p-6 flex flex-col gap-5">
+        {/* Title & Metadata Line */}
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-label-md text-on-surface-variant">
             <DataProvenanceBadge
               status={item.dataVerificationStatus}
               isDemoData={item.isDemoData}
             />
-            <span className="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-md capitalize">
-              {item.budgetTier} tier
-            </span>
-            {dest.recommendedDurationHours && (
-              <span className="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-md tabular-nums">
-                ~{dest.recommendedDurationHours} hrs
-              </span>
-            )}
+            <span>·</span>
+            <span>{BUDGET_TIER_LABELS[item.budgetTier] || item.budgetTier}</span>
+            <span>·</span>
+            <span>{imgMeta.tag}</span>
           </div>
 
-          <Link
-            to={`/destinations/${item.destinationId}`}
-            className="font-serif text-headline-sm text-primary hover:text-secondary transition-colors block"
-          >
-            {item.destinationName}
-          </Link>
-          <p className="text-body-sm text-on-surface-variant">
+          <h3 className="font-serif text-[22px] leading-snug font-semibold text-primary">
+            <Link
+              to={`/destinations/${item.destinationId}`}
+              className="hover:text-secondary transition-colors"
+            >
+              {item.destinationName}
+            </Link>
+          </h3>
+
+          <p className="text-body-sm text-on-surface-variant leading-relaxed">
             {dest.description}
           </p>
         </div>
 
-        {/* Blocking Reasons (for Incompatible) */}
-        {item.blockingReasons?.length > 0 && (
-          <div className="rounded-lg bg-error-container/45 border border-error/25 p-3.5 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-on-error-container text-label-caps uppercase tracking-wider">
-              <Ban className="w-4 h-4 shrink-0" />
-              <span>Blocking Accessibility Reasons</span>
+        {/* 100-Point CompassMatch Meter */}
+        <div className="space-y-2 pt-3 border-t border-primary/10">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant tabular-nums">
+            <span>CompassMatch Suitability Breakdown</span>
+            <span className="text-primary font-bold">{item.score} / 100 pts</span>
+          </div>
+          <div
+            className="h-2 w-full rounded-full bg-surface-container overflow-hidden flex gap-0.5"
+            aria-hidden="true"
+          >
+            <div
+              className="bg-primary-container h-full"
+              style={{ width: `${bd.interestPoints ?? 0}%` }}
+            />
+            <div
+              className="bg-secondary h-full"
+              style={{ width: `${bd.budgetPoints ?? 0}%` }}
+            />
+            <div
+              className="bg-lagoon/75 h-full"
+              style={{ width: `${bd.transportPoints ?? 0}%` }}
+            />
+            <div
+              className="bg-[#1F6F50] h-full"
+              style={{ width: `${bd.accessibilityConfidencePoints ?? 0}%` }}
+            />
+          </div>
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1 text-[12px] text-on-surface-variant tabular-nums">
+            <div className="flex justify-between sm:block">
+              <dt className="inline">Interests </dt>
+              <dd className="inline font-semibold text-primary">{bd.interestPoints ?? 0}/35</dd>
             </div>
-            <ul className="space-y-1 text-body-sm text-on-error-container">
+            <div className="flex justify-between sm:block">
+              <dt className="inline">Budget </dt>
+              <dd className="inline font-semibold text-primary">{bd.budgetPoints ?? 0}/25</dd>
+            </div>
+            <div className="flex justify-between sm:block">
+              <dt className="inline">Transport </dt>
+              <dd className="inline font-semibold text-primary">{bd.transportPoints ?? 0}/20</dd>
+            </div>
+            <div className="flex justify-between sm:block">
+              <dt className="inline">Access Trust </dt>
+              <dd className="inline font-semibold text-primary">
+                {bd.accessibilityConfidencePoints ?? 0}/20
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* 1. WHY INCOMPATIBLE (Hard Gate Blockers) */}
+        {item.blockingReasons?.length > 0 && (
+          <div className="rounded-md bg-[#FDECE9] border-l-4 border-l-error border border-error/25 p-3.5 space-y-1.5">
+            <p className="text-label-caps uppercase tracking-wider text-[#8C1818] flex items-center gap-1.5">
+              <Ban className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Why Incompatible — Excluded From Trips</span>
+            </p>
+            <ul className="space-y-1 text-body-sm text-[#8C1818]">
               {item.blockingReasons.map((reason, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <span className="font-bold">•</span>
-                  <span>{reason}</span>
-                </li>
+                <li key={idx}>• {reason}</li>
               ))}
             </ul>
           </div>
         )}
 
-        {/* Unknown Required Attributes Warning (for Needs Verification) */}
-        {item.unknownRequiredAttributes?.length > 0 && (
-          <div className="rounded-lg bg-caution-tint border border-caution/25 p-3.5 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-caution text-label-caps uppercase tracking-wider">
-              <HelpCircle className="w-4 h-4 shrink-0" />
-              <span>Requires Local Verification Before Travel</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {item.unknownRequiredAttributes.map((attr) => (
+        {/* 2. SATISFIED REQUIREMENTS & WHY IT MATCHES */}
+        <div className="space-y-2">
+          {satisfiedRequired.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#14533B] mr-1">
+                Satisfied:
+              </span>
+              {satisfiedRequired.map((k) => (
                 <span
-                  key={attr}
-                  className="px-2.5 py-0.5 rounded-full bg-surface-container-lowest text-caution border border-caution/30 text-label-md"
+                  key={k}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E8F4EE] text-[#14533B] border border-[#1F6F50]/25 text-[12px] font-semibold"
                 >
-                  {ACCESSIBILITY_META[attr]?.label || attr}: Unknown
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{ACCESSIBILITY_META[k]?.shortLabel || k}</span>
                 </span>
               ))}
             </div>
+          )}
+
+          {matchReasons.length > 0 && (
+            <ul className="space-y-1 text-body-sm text-on-surface">
+              {matchReasons.slice(0, 3).map((exp, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-secondary shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{exp}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* 3. WHAT REMAINS UNKNOWN (Required unknowns + general unknowns) */}
+        {(unknownRequired.length > 0 || otherUnknown.length > 0 || nonDemoWarnings.length > 0) && (
+          <div
+            className={cn(
+              "rounded-md p-3.5 space-y-1.5 border",
+              unknownRequired.length > 0
+                ? "bg-[#FDF5EB] border-l-4 border-l-[#B86B14] border-[#B86B14]/30"
+                : "bg-ivory border-primary/10"
+            )}
+          >
+            {unknownRequired.length > 0 && (
+              <div>
+                <p className="text-label-caps uppercase tracking-wider text-[#7A4406] flex items-center gap-1.5 mb-1">
+                  <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Required Facility Unknown — Confirm Locally</span>
+                </p>
+                <p className="text-body-sm text-[#7A4406] font-medium">
+                  {unknownRequired
+                    .map((k) => ACCESSIBILITY_META[k]?.label || k)
+                    .join(" · ")}
+                </p>
+              </div>
+            )}
+
+            {otherUnknown.length > 0 && (
+              <p className="text-[12px] text-on-surface-variant">
+                <strong className="text-on-surface">Also unverified on record:</strong>{" "}
+                {otherUnknown
+                  .map((k) => ACCESSIBILITY_META[k]?.shortLabel || k)
+                  .join(", ")}
+              </p>
+            )}
+
+            {nonDemoWarnings.slice(0, 2).map((warn, i) => (
+              <p key={i} className="text-[12px] text-[#7A4406] flex items-start gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{warn}</span>
+              </p>
+            ))}
           </div>
         )}
-
-        {/* Score Breakdown & Explanations */}
-        <div className="rounded-lg bg-ivory p-3.5 border border-primary/8 space-y-2.5">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px] tabular-nums">
-            <div className="p-2 rounded bg-surface-container-lowest border border-primary/8">
-              <span className="text-outline block">Interests</span>
-              <strong className="text-primary">{item.breakdown?.interestPoints ?? 0}/35</strong>
-            </div>
-            <div className="p-2 rounded bg-surface-container-lowest border border-primary/8">
-              <span className="text-outline block">Budget</span>
-              <strong className="text-primary">{item.breakdown?.budgetPoints ?? 0}/25</strong>
-            </div>
-            <div className="p-2 rounded bg-surface-container-lowest border border-primary/8">
-              <span className="text-outline block">Transport</span>
-              <strong className="text-primary">{item.breakdown?.transportPoints ?? 0}/20</strong>
-            </div>
-            <div className="p-2 rounded bg-surface-container-lowest border border-primary/8">
-              <span className="text-outline block">Access Trust</span>
-              <strong className="text-primary">
-                {item.breakdown?.accessibilityConfidencePoints ?? 0}/20
-              </strong>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            {(item.explanations || []).slice(0, 4).map((exp, i) => (
-              <div key={i} className="flex items-start gap-2 text-body-sm text-on-surface">
-                <CheckCircle2
-                  className="w-4 h-4 text-verified shrink-0 mt-0.5"
-                  strokeWidth={2}
-                />
-                <span>{exp}</span>
-              </div>
-            ))}
-            {(item.warnings || []).slice(0, 2).map((warn, i) => (
-              <div
-                key={`w-${i}`}
-                className="flex items-start gap-2 text-body-sm text-caution"
-              >
-                <AlertTriangle
-                  className="w-4 h-4 text-caution shrink-0 mt-0.5"
-                  strokeWidth={2}
-                />
-                <span>{warn}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Key Facility Status Snapshot */}
-        <div className="flex flex-wrap items-center gap-2 text-label-md">
-          <span className="text-outline text-[11px] uppercase font-bold tracking-wider">
-            Step-Free:
-          </span>
-          <FacilityStatusBadge
-            status={dest.accessibility?.stepFreeAccess || "unknown"}
-            compact
-          />
-          <span className="text-outline text-[11px] uppercase font-bold tracking-wider ml-1">
-            Restroom:
-          </span>
-          <FacilityStatusBadge
-            status={dest.accessibility?.wheelchairRestroom || "unknown"}
-            compact
-          />
-        </div>
 
         {/* Action Footer */}
         <div className="pt-3 border-t border-primary/10 flex flex-wrap items-center justify-between gap-3">
           <Link
             to={`/destinations/${item.destinationId}`}
-            className="h-10 px-4 rounded-lg bg-ivory hover:bg-surface-container text-primary border border-primary/15 text-label-lg transition-colors inline-flex items-center gap-1.5"
+            onClick={(e) => e.stopPropagation()}
+            className="h-10 px-4 rounded-md bg-ivory hover:bg-surface-container text-primary border border-primary/15 text-label-lg transition-colors inline-flex items-center gap-1.5"
           >
-            <Eye className="w-4 h-4" strokeWidth={1.75} />
-            <span>Audit Dossier</span>
+            <span>Full Audit Dossier</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
 
           <button
@@ -1026,26 +1072,28 @@ function MatchDestinationCard({
               onToggleSelect();
             }}
             className={cn(
-              "h-10 px-4 rounded-lg text-label-lg transition-all inline-flex items-center gap-1.5",
+              "h-10 px-4 rounded-md text-label-lg transition-colors inline-flex items-center gap-1.5",
               item.matchCategory === "incompatible"
-                ? "bg-surface-variant text-outline cursor-not-allowed"
+                ? "bg-surface-container text-on-surface-variant cursor-not-allowed"
                 : isSelected
-                  ? "bg-verified text-white hover:bg-verified/90"
-                  : "bg-primary-container text-on-primary hover:bg-primary shadow-sm"
+                  ? "bg-[#1F6F50] text-white hover:opacity-95"
+                  : "bg-primary-container text-on-primary hover:bg-primary"
             )}
           >
             {isSelected ? (
               <>
-                <BookmarkCheck className="w-4 h-4" />
-                <span>Selected for Trip</span>
+                <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
+                <span>Shortlisted</span>
               </>
             ) : (
               <>
-                <BookmarkPlus className="w-4 h-4" />
+                {item.matchCategory !== "incompatible" && (
+                  <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
+                )}
                 <span>
                   {item.matchCategory === "incompatible"
-                    ? "Blocked by Access Filter"
-                    : "Add to Trip Selection"}
+                    ? "Excluded by Access Gate"
+                    : "Shortlist for Trip"}
                 </span>
               </>
             )}
