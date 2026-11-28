@@ -1,15 +1,16 @@
 import crypto from "node:crypto";
-import { GoogleGenAI } from "@google/genai";
-import { z } from "zod";
+import { ApiError, GoogleGenAI } from "@google/genai";
+import { z, ZodError } from "zod";
 import { env } from "../config/env.js";
 import {
   buildStopFromMatch,
   generateFallbackItinerary,
 } from "./fallbackPlanner.js";
 
-const AiPlannerOutputSchema = z.object({
+export const AiPlannerOutputSchema = z.object({
   title: z.string().min(1).max(150),
   overallExplanation: z.string().min(1),
+  rescueSummary: z.string().min(1).optional(),
   days: z
     .array(
       z.object({
@@ -42,7 +43,12 @@ const AI_RESPONSE_JSON_SCHEMA = {
     overallExplanation: {
       type: "string",
       description:
-        "Clear explanation of how the trip balances accessibility, budget, transport, and regional pacing.",
+        "Clear explanation of how the itinerary balances accessibility, budget, transport, and regional pacing.",
+    },
+    rescueSummary: {
+      type: "string",
+      description:
+        "For Smart Trip Rescue only: concise summary of what changed and why.",
     },
     days: {
       type: "array",
@@ -62,7 +68,7 @@ const AI_RESPONSE_JSON_SCHEMA = {
                 destinationId: {
                   type: "string",
                   description:
-                    "Exact destinationId from the provided compatible candidates list.",
+                    "Exact destinationId from the provided compatibleCandidates list.",
                 },
                 timeSlot: {
                   type: "string",
@@ -95,26 +101,54 @@ const AI_RESPONSE_JSON_SCHEMA = {
 
 const SYSTEM_INSTRUCTION = `You are CeylonCompass, an accessibility-first Sri Lanka travel planner.
 Rules you MUST follow strictly:
-1. ONLY use destinationId values present in the provided compatibleCandidates array. NEVER invent destinations or IDs.
-2. NEVER invent exact ticket prices, opening hours, bus/train timetables, phone numbers, or verified accessibility claims.
-3. Group stops realistically by region and proximity so travellers are not sent across Sri Lanka in one day.
-4. Keep days <= the requested trip days and match the requested budget, transport, and accessibility priorities.
-5. Return ONLY valid JSON matching the response schema.`;
+1. ONLY use destinationId values present in the provided compatibleCandidates array. NEVER invent destination IDs, places, coordinates, or service providers.
+2. NEVER invent exact ticket prices, opening hours, bus/train timetables, phone numbers, or verified accessibility claims. Refer only to approximate budget tiers/ranges and confirmed/unknown statuses supplied in the input.
+3. Group stops realistically by region and geographic proximity so travellers are not routed across distant provinces on the same day.
+4. Respect the requested trip days (never exceed profile.days) and prioritize the traveller's budget, transport, and accessibility requirements.
+5. Return ONLY valid JSON matching the required response schema.`;
 
-function createGeminiClient(modelName) {
-  if (!env.geminiApiKey) {
+export function classifyGeminiError(err) {
+  if (!err) return "Unknown Gemini error";
+  if (err.name === "TimeoutError" || String(err.message || "").includes("timed out")) {
+    return err.message;
+  }
+  if (err instanceof ApiError || typeof err.status === "number") {
+    const status = err.status;
+    if (status === 429) return "Gemini rate limit exceeded (429)";
+    if (status === 404) return `Gemini model unavailable (404)`;
+    if (status === 401 || status === 403) return `Gemini authentication/permission failed (${status})`;
+    if (status >= 500) return `Gemini service temporarily unavailable (${status})`;
+    return `Gemini API error (${status}): ${err.message}`;
+  }
+  if (err instanceof SyntaxError) {
+    return "Gemini returned malformed JSON";
+  }
+  if (err instanceof ZodError) {
+    return "Gemini JSON failed Zod schema validation";
+  }
+  return err.message || "Gemini request failed";
+}
+
+function createGeminiClient(modelName, apiKey) {
+  if (!apiKey) {
     return null;
   }
   const apiVersion =
     env.geminiApiVersion ||
     (String(modelName || "").includes("preview") ? "v1beta" : undefined);
+
   return new GoogleGenAI({
-    apiKey: env.geminiApiKey,
+    apiKey,
+    httpOptions: { timeout: env.geminiTimeoutMs },
     ...(apiVersion ? { apiVersion } : {}),
   });
 }
 
-function buildCompactCandidatesPayload(compatibleMatches, selectedDestinationIds) {
+export function buildCompactCandidatesPayload(
+  compatibleMatches,
+  services = [],
+  selectedDestinationIds = undefined
+) {
   let pool = compatibleMatches;
   if (Array.isArray(selectedDestinationIds) && selectedDestinationIds.length > 0) {
     const selectedSet = new Set(selectedDestinationIds);
@@ -122,25 +156,49 @@ function buildCompactCandidatesPayload(compatibleMatches, selectedDestinationIds
     if (filtered.length > 0) pool = filtered;
   }
 
-  return pool.map((m) => ({
-    destinationId: m.destinationId,
-    name: m.destinationName,
-    region: m.region,
-    district: m.district,
-    coordinates: m.coordinates,
-    budgetTier: m.budgetTier,
-    estimatedDailyCostLKR: m.destination.estimatedDailyCostLKR,
-    transportAccess: m.destination.transportAccess,
-    highlights: m.destination.highlights,
-    compassMatchScore: m.score,
-    accessibilityNotes: m.destination.accessibility.notes,
-    explanations: m.explanations,
-  }));
+  return pool.map((m) => {
+    const dest = m.destination;
+    const nearbyServices = services
+      .filter((s) => s.destinationIds.includes(dest.id))
+      .map((s) => ({
+        serviceId: s.id,
+        name: s.name,
+        category: s.category,
+        accessibilityConfirmed: s.accessibilityConfirmed,
+        verificationStatus: s.verificationStatus,
+      }));
+
+    const knownAccessibilityAttributes = {};
+    for (const [k, v] of Object.entries(dest.accessibility || {})) {
+      if (k !== "notes") {
+        knownAccessibilityAttributes[k] = v;
+      }
+    }
+
+    return {
+      destinationId: m.destinationId,
+      name: m.destinationName,
+      region: m.region,
+      district: m.district,
+      categories: dest.categories,
+      budgetTier: m.budgetTier,
+      estimatedDailyCostLKR: dest.estimatedDailyCostLKR,
+      recommendedDurationHours: dest.recommendedDurationHours,
+      transportAccess: dest.transportAccess,
+      highlights: dest.highlights,
+      compassMatchScore: m.score,
+      knownAccessibilityAttributes,
+      accessibilityNotes: dest.accessibility?.notes || "",
+      relevantLocalServices: nearbyServices,
+      explanations: m.explanations,
+    };
+  });
 }
 
-function hydrateValidatedAiItinerary({
+export function hydrateValidatedAiItinerary({
   aiData,
   interactionId,
+  modelUsed,
   profile,
   matchResult,
   services,
@@ -151,17 +209,30 @@ function hydrateValidatedAiItinerary({
     (matchResult.compatible || []).map((m) => [m.destinationId, m])
   );
 
+  // Enforce selectedDestinationIds subset if provided and valid
+  let allowedMap = compatibleMap;
+  if (Array.isArray(selectedDestinationIds) && selectedDestinationIds.length > 0) {
+    const selectedCompatible = new Map(
+      selectedDestinationIds
+        .filter((id) => compatibleMap.has(id))
+        .map((id) => [id, compatibleMap.get(id)])
+    );
+    if (selectedCompatible.size > 0) {
+      allowedMap = selectedCompatible;
+    }
+  }
+
   const hydratedDays = [];
   for (const day of aiData.days.slice(0, profile.days)) {
     const hydratedStops = [];
     for (const stop of day.stops) {
-      const matchItem = compatibleMap.get(stop.destinationId);
+      const matchItem = allowedMap.get(stop.destinationId);
       if (!matchItem) {
         throw new Error(
           `AI returned unauthorized or incompatible destinationId: ${stop.destinationId}`
         );
       }
-      // Build authoritative base stop from verified dataset, then blend safe AI narrative fields
+      // Inject all factual destination data, accessibility, services, coordinates-free provenance from dataset
       const baseStop = buildStopFromMatch(matchItem, profile, services, stop.timeSlot);
       hydratedStops.push({
         ...baseStop,
@@ -183,7 +254,7 @@ function hydrateValidatedAiItinerary({
   }
 
   const disclaimers = [
-    "Approximate LKR cost ranges and dataset provenance are attached directly from verified CeylonCompass records.",
+    "Approximate LKR cost ranges, accessibility statuses, and source links are injected directly from CeylonCompass dataset records.",
     "Verify current opening hours, transport schedules, and specific venue accessibility prior to travel.",
   ];
 
@@ -214,17 +285,57 @@ function hydrateValidatedAiItinerary({
     createdAt: now,
     updatedAt: now,
     mode: "ai",
+    modelUsed,
     interactionId,
     profileSnapshot: profile,
     days: hydratedDays,
     unverifiedAlternatives,
     overallExplanation: aiData.overallExplanation,
+    rescueSummary: aiData.rescueSummary,
     disclaimers,
     rescueHistory: [],
   };
 }
 
-async function callGeminiWithTimeout(params) {
+async function defaultCallGemini({ model, params, apiKey }) {
+  const client = createGeminiClient(model, apiKey);
+  if (!client) {
+    throw new Error("GEMINI_API_KEY is not configured on server");
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), env.geminiTimeoutMs);
+
+  try {
+    const interaction = await Promise.race([
+      client.interactions.create(
+        { ...params, model },
+        { timeout: env.geminiTimeoutMs }
+      ),
+      new Promise((_, reject) => {
+        controller.signal.addEventListener("abort", () => {
+          const timeoutErr = new Error(
+            `Gemini Interactions API timed out after ${env.geminiTimeoutMs}ms`
+          );
+          timeoutErr.name = "TimeoutError";
+          reject(timeoutErr);
+        });
+      }),
+    ]);
+    return { interaction, modelUsed: model };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGeminiWithResilience(params, options = {}) {
+  const apiKey =
+    options.apiKeyOverride !== undefined ? options.apiKeyOverride : env.geminiApiKey;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured on server");
+  }
+
+  const caller = options.geminiCaller || defaultCallGemini;
   const modelsToTry = [env.geminiModel];
   if (
     env.geminiSecondaryModel &&
@@ -235,32 +346,10 @@ async function callGeminiWithTimeout(params) {
 
   let lastError;
   for (const modelName of modelsToTry) {
-    const client = createGeminiClient(modelName);
-    if (!client) {
-      throw new Error("GEMINI_API_KEY is not configured");
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), env.geminiTimeoutMs);
-
     try {
-      const interaction = await Promise.race([
-        client.interactions.create({ ...params, model: modelName }),
-        new Promise((_, reject) => {
-          controller.signal.addEventListener("abort", () => {
-            reject(
-              new Error(
-                `Gemini Interactions API timed out after ${env.geminiTimeoutMs}ms`
-              )
-            );
-          });
-        }),
-      ]);
-      return interaction;
+      return await caller({ model: modelName, params, apiKey });
     } catch (err) {
       lastError = err;
-    } finally {
-      clearTimeout(timer);
     }
   }
 
@@ -274,8 +363,9 @@ export async function generateItineraryWithFallback({
   selectedDestinationIds,
   title,
   preferFallback = false,
+  apiKeyOverride = undefined,
+  geminiCaller = undefined,
 }) {
-  // Check if any compatible destinations exist before calling Gemini
   if (!matchResult.compatible || matchResult.compatible.length === 0) {
     return generateFallbackItinerary({
       profile,
@@ -287,10 +377,13 @@ export async function generateItineraryWithFallback({
     });
   }
 
-  if (preferFallback || !env.geminiApiKey) {
+  const effectiveApiKey =
+    apiKeyOverride !== undefined ? apiKeyOverride : env.geminiApiKey;
+
+  if (preferFallback || !effectiveApiKey) {
     const reason = preferFallback
       ? "Fallback mode explicitly requested"
-      : "GEMINI_API_KEY not configured on server";
+      : "GEMINI_API_KEY is not configured on server";
     return generateFallbackItinerary({
       profile,
       matchResult,
@@ -303,31 +396,35 @@ export async function generateItineraryWithFallback({
 
   const candidates = buildCompactCandidatesPayload(
     matchResult.compatible,
+    services,
     selectedDestinationIds
   );
 
   const promptInput = JSON.stringify(
     {
-      task: "Generate a structured accessible Sri Lanka itinerary.",
+      task: "Organize the approved Sri Lankan destinations into a realistic day-by-day itinerary.",
       travellerProfile: profile,
       compatibleCandidates: candidates,
+      unverifiedAlternativesCount: (matchResult.needsVerification || []).length,
     },
     null,
     2
   );
 
   try {
-    const interaction = await callGeminiWithTimeout({
-      model: env.geminiModel,
-      system_instruction: SYSTEM_INSTRUCTION,
-      input: promptInput,
-      response_format: {
-        type: "text",
-        mime_type: "application/json",
-        schema: AI_RESPONSE_JSON_SCHEMA,
+    const { interaction, modelUsed } = await callGeminiWithResilience(
+      {
+        system_instruction: SYSTEM_INSTRUCTION,
+        input: promptInput,
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: AI_RESPONSE_JSON_SCHEMA,
+        },
+        store: false,
       },
-      store: true,
-    });
+      { apiKeyOverride: effectiveApiKey, geminiCaller }
+    );
 
     const rawText = interaction?.output_text;
     if (!rawText) {
@@ -340,6 +437,7 @@ export async function generateItineraryWithFallback({
     return hydrateValidatedAiItinerary({
       aiData: validatedAi,
       interactionId: interaction.id,
+      modelUsed,
       profile,
       matchResult,
       services,
@@ -353,7 +451,7 @@ export async function generateItineraryWithFallback({
       services,
       selectedDestinationIds,
       title,
-      fallbackReason: `Gemini fallback triggered: ${err.message}`,
+      fallbackReason: `Gemini fallback triggered: ${classifyGeminiError(err)}`,
     });
   }
 }
@@ -364,27 +462,35 @@ export async function rescueItineraryWithGemini({
   matchResult,
   services,
   reason,
+  blockedPreviousStops = [],
+  apiKeyOverride = undefined,
+  geminiCaller = undefined,
 }) {
-  if (!env.geminiApiKey) {
-    throw new Error("GEMINI_API_KEY not configured");
+  const effectiveApiKey =
+    apiKeyOverride !== undefined ? apiKeyOverride : env.geminiApiKey;
+  if (!effectiveApiKey) {
+    throw new Error("GEMINI_API_KEY is not configured on server");
   }
 
-  const candidates = buildCompactCandidatesPayload(matchResult.compatible);
+  const candidates = buildCompactCandidatesPayload(matchResult.compatible, services);
   if (candidates.length === 0) {
     throw new Error("No compatible candidates after re-evaluation");
   }
 
+  // Fresh, self-contained interaction for reliability during Smart Trip Rescue
   const rescueInput = JSON.stringify(
     {
-      task: "Adapt the previous itinerary for changed traveller constraints (Smart Trip Rescue).",
+      task: "Smart Trip Rescue: adapt the existing itinerary for changed traveller constraints. Provide a concise rescueSummary explaining what changed and why.",
       changeReason: reason,
       previousItinerarySummary: {
         title: existingItinerary.title,
+        previousProfile: existingItinerary.profileSnapshot,
         days: existingItinerary.days.map((d) => ({
           dayNumber: d.dayNumber,
           stops: d.stops.map((s) => s.destinationId),
         })),
       },
+      removedOrBlockedStops: blockedPreviousStops,
       updatedProfile,
       compatibleCandidates: candidates,
     },
@@ -392,32 +498,19 @@ export async function rescueItineraryWithGemini({
     2
   );
 
-  const requestParams = {
-    model: env.geminiModel,
-    system_instruction: SYSTEM_INSTRUCTION,
-    input: rescueInput,
-    response_format: {
-      type: "text",
-      mime_type: "application/json",
-      schema: AI_RESPONSE_JSON_SCHEMA,
+  const { interaction, modelUsed } = await callGeminiWithResilience(
+    {
+      system_instruction: SYSTEM_INSTRUCTION,
+      input: rescueInput,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: AI_RESPONSE_JSON_SCHEMA,
+      },
+      store: false,
     },
-    store: true,
-  };
-
-  let interaction;
-  if (existingItinerary.interactionId) {
-    try {
-      interaction = await callGeminiWithTimeout({
-        ...requestParams,
-        previous_interaction_id: existingItinerary.interactionId,
-      });
-    } catch {
-      // Retry without previous_interaction_id if interaction expired or crossed sessions
-      interaction = await callGeminiWithTimeout(requestParams);
-    }
-  } else {
-    interaction = await callGeminiWithTimeout(requestParams);
-  }
+    { apiKeyOverride: effectiveApiKey, geminiCaller }
+  );
 
   const rawText = interaction?.output_text;
   if (!rawText) {
@@ -428,6 +521,7 @@ export async function rescueItineraryWithGemini({
   return hydrateValidatedAiItinerary({
     aiData: validatedAi,
     interactionId: interaction.id,
+    modelUsed,
     profile: updatedProfile,
     matchResult,
     services,

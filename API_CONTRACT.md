@@ -36,7 +36,7 @@
   "service": "ceyloncompass-api",
   "tagline": "Explore Sri Lanka. Your Way.",
   "geminiConfigured": true,
-  "geminiModel": "gemini-3-flash-preview",
+  "geminiModel": "gemini-3.5-flash-lite",
   "dataset": {
     "destinationsCount": 10,
     "servicesCount": 15

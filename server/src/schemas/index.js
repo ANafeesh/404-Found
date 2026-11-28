@@ -98,6 +98,7 @@ export const ItinerarySchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   mode: z.enum(["ai", "fallback"]),
+  modelUsed: z.string().optional(),
   fallbackReason: z.string().optional(),
   interactionId: z.string().optional(),
   profileSnapshot: TravellerProfileSchema,
