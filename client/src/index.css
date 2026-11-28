@@ -6,6 +6,7 @@
   html {
     scroll-behavior: smooth;
     font-family: "Manrope", system-ui, sans-serif;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -23,10 +24,23 @@
     font-family: "Playfair Display", Georgia, serif;
   }
 
-  /* Accessible visible focus rings (WCAG 2.1 AA/AAA) */
+  /* High-visibility keyboard focus rings (WCAG 2.2 AA/AAA) */
   :focus-visible {
-    outline: 2px solid #287d78;
+    outline: 2px solid #056a65;
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 

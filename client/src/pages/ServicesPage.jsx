@@ -2,16 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
-  Car,
-  Compass,
   FlaskConical,
-  Hospital,
   Loader2,
   MapPin,
   Phone,
   Search,
-  ShieldCheck,
-  Utensils,
   Wallet,
   X,
 } from "lucide-react";
@@ -21,15 +16,7 @@ import {
   FacilityStatusBadge,
 } from "@/components/StatusBadge";
 import { SERVICE_CATEGORIES } from "@/lib/constants";
-import { cn } from "@/lib/utils";
-
-const CATEGORY_ICONS = {
-  accessible_transport: Car,
-  medical_pharmacy: Hospital,
-  restroom_reststop: ShieldCheck,
-  dining: Utensils,
-  guide_rental: Compass,
-};
+import { cn, formatDestinationName } from "@/lib/utils";
 
 const REGION_FILTERS = [
   "",
@@ -80,7 +67,7 @@ export function ServicesPage() {
         svc.accessibilityNotes,
         svc.contactInfo,
         svc.estimatedCostNote,
-        ...(svc.destinationIds || []),
+        ...(svc.destinationIds || []).map((id) => formatDestinationName(id)),
       ]
         .join(" ")
         .toLowerCase();
@@ -111,76 +98,83 @@ export function ServicesPage() {
 
   return (
     <div className="flex flex-col w-full">
-      {/* Editorial Header on Coconut Ivory */}
-      <section className="w-full bg-ivory border-b border-primary/10 px-margin-mobile md:px-margin py-space-xl">
+      {/* Editorial Header */}
+      <section className="w-full bg-ivory border-b border-primary/10 px-margin-mobile md:px-margin py-10">
         <div className="max-w-[1360px] mx-auto space-y-6">
-          <div className="flex items-center gap-2 text-on-surface-variant text-label-md tracking-wider uppercase">
-            <span className="text-secondary font-bold">CeylonCompass</span>
-            <span className="text-outline-variant">/</span>
-            <span className="text-primary font-semibold">
-              Local Services Directory
-            </span>
-          </div>
-
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-3xl space-y-2">
+            <div className="max-w-3xl space-y-2.5">
+              <p className="text-label-caps uppercase tracking-widest text-secondary">
+                Local Support Directory
+              </p>
               <h1 className="font-serif text-display-lg-mobile md:text-display-lg text-primary tracking-tight">
                 On-Route Mobility, Medical &amp; Support Services
               </h1>
               <p className="text-body-lg text-on-surface-variant leading-relaxed">
-                Search accessible transfers, public hospitals, step-free rest stops, dining, and local guides across Sri Lanka. Every record clearly separates official public references from simulated demonstration entries and unknown details.
+                Search accessible transfer providers, public hospitals, rest stops, dining, and regional guides across Sri Lanka—with explicit separation between official references, demo models, and unknown details.
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-surface-container-lowest border border-primary/10 shadow-editorial-sm shrink-0 tabular-nums space-y-1">
+            <div
+              aria-live="polite"
+              className="p-4 rounded-xl bg-surface-container-lowest border border-primary/12 shrink-0 tabular-nums space-y-1"
+            >
               <div className="font-serif text-headline-sm text-primary">
                 {filteredServices.length}{" "}
                 <span className="font-sans text-body-sm text-on-surface-variant font-normal">
-                  Listed Services
+                  {filteredServices.length === 1 ? "service" : "services"} shown
                 </span>
               </div>
               <div className="flex items-center gap-3 text-label-md">
-                <span className="text-verified font-semibold">
+                <span className="text-[#14533B] font-semibold">
                   {officialCount} Official Reference
                 </span>
-                <span className="text-unverified font-semibold">
+                <span className="text-[#3B4A48] font-semibold">
                   {demoCount} Demo Scenario
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Search + Filter Controls */}
-          <div className="bg-surface-container-lowest p-4 rounded-xl border border-primary/12 shadow-editorial-sm space-y-4">
+          {/* Search & Filters */}
+          <div className="bg-surface-container-lowest p-4 rounded-xl border border-primary/12 space-y-3.5">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
               <div className="md:col-span-6 relative">
-                <Search className="w-5 h-5 text-outline absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <label htmlFor="services-search-input" className="sr-only">
+                  Search local services
+                </label>
+                <Search
+                  className="w-5 h-5 text-outline absolute left-3.5 top-1/2 -translate-y-1/2"
+                  aria-hidden="true"
+                />
                 <input
-                  type="text"
+                  id="services-search-input"
+                  type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search hospital, van, Pasikudah, Batticaloa, restroom..."
-                  aria-label="Search local services"
-                  className="w-full h-12 pl-11 pr-9 rounded-lg bg-ivory border border-primary/15 text-body-md text-primary placeholder:text-outline focus:border-lagoon focus:ring-2 focus:ring-lagoon/20 focus:outline-none"
+                  placeholder="Search hospital, van, Pasikudah, Batticaloa, restroom…"
+                  className="w-full h-11 pl-11 pr-9 rounded-md bg-ivory border border-primary/15 text-body-md text-primary placeholder:text-outline focus:border-lagoon"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary"
+                    aria-label="Clear service search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-on-surface-variant hover:text-primary"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
 
               <div className="md:col-span-3">
+                <label htmlFor="services-region-select" className="sr-only">
+                  Filter services by region
+                </label>
                 <select
-                  aria-label="Filter by region"
+                  id="services-region-select"
                   value={region}
                   onChange={(e) => setRegion(e.target.value)}
-                  className="w-full h-12 px-3.5 rounded-lg bg-ivory border border-primary/15 text-body-sm text-primary focus:border-lagoon focus:ring-2 focus:ring-lagoon/20 focus:outline-none"
+                  className="w-full h-11 px-3.5 rounded-md bg-ivory border border-primary/15 text-body-sm text-primary focus:border-lagoon"
                 >
                   <option value="">All Regions</option>
                   {REGION_FILTERS.filter(Boolean).map((r) => (
@@ -192,7 +186,7 @@ export function ServicesPage() {
               </div>
 
               <div className="md:col-span-3">
-                <label className="h-12 px-3.5 rounded-lg bg-ivory border border-primary/15 flex items-center gap-2.5 cursor-pointer text-body-sm text-primary">
+                <label className="h-11 px-3.5 rounded-md bg-ivory border border-primary/15 flex items-center gap-2.5 cursor-pointer text-body-sm text-primary">
                   <input
                     type="checkbox"
                     checked={accessibleOnly}
@@ -204,13 +198,18 @@ export function ServicesPage() {
               </div>
             </div>
 
-            {/* Category Pills */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Category Tabs */}
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="Filter by service category"
+            >
               <button
                 type="button"
                 onClick={() => handleCategoryChange("")}
+                aria-pressed={category === ""}
                 className={cn(
-                  "h-10 px-4 rounded-full text-label-md border transition-colors",
+                  "h-9 px-3.5 rounded-md text-label-md border transition-colors",
                   category === ""
                     ? "bg-primary text-on-primary border-primary"
                     : "bg-ivory text-on-surface-variant border-primary/15 hover:bg-surface-container"
@@ -220,7 +219,6 @@ export function ServicesPage() {
               </button>
 
               {SERVICE_CATEGORIES.map((cat) => {
-                const Icon = CATEGORY_ICONS[cat.value] || Compass;
                 const active = category === cat.value;
                 return (
                   <button
@@ -229,37 +227,39 @@ export function ServicesPage() {
                     onClick={() => handleCategoryChange(cat.value)}
                     aria-pressed={active}
                     className={cn(
-                      "h-10 px-4 rounded-full text-label-md border transition-colors inline-flex items-center gap-1.5",
+                      "h-9 px-3.5 rounded-md text-label-md border transition-colors",
                       active
                         ? "bg-primary-container text-on-primary border-primary-container"
                         : "bg-ivory text-on-surface-variant border-primary/15 hover:bg-surface-container"
                     )}
                   >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{cat.label}</span>
+                    {cat.label}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Transparency Banner */}
-          <div className="p-4 rounded-xl bg-unverified-tint border border-unverified/25 flex items-start gap-3 text-body-sm text-on-surface">
-            <FlaskConical className="w-5 h-5 text-unverified shrink-0 mt-0.5" />
+          {/* Provenance Policy */}
+          <div className="p-4 rounded-lg bg-[#EEF2F1] border border-[#5A6A68]/25 flex items-start gap-3 text-body-sm text-on-surface">
+            <FlaskConical className="w-4 h-4 text-[#3B4A48] shrink-0 mt-0.5" aria-hidden="true" />
             <p>
-              <strong>Directory Provenance Policy:</strong> Entries marked{" "}
-              <strong className="text-unverified">Demo Scenario</strong> represent realistic regional service models for demonstration and must be confirmed with licensed local operators. Public hospital entries are{" "}
-              <strong className="text-verified">Official References</strong> whose internal ward accessibility remains{" "}
-              <strong className="text-caution">Unknown</strong> until physically audited.
+              <strong>Provenance Policy:</strong> Records labeled{" "}
+              <strong>Demo Scenario</strong> model representative regional support options and must be confirmed with licensed local operators. Public hospitals are{" "}
+              <strong>Official References</strong> whose internal ward accessibility remains{" "}
+              <strong>Unknown</strong> until audited on-site.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Services Grid */}
-      <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-space-xl">
+      {/* Services Directory Listing */}
+      <section className="w-full max-w-[1360px] mx-auto px-margin-mobile md:px-margin py-10">
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-error-container/50 border border-error/25 text-on-error-container flex items-center justify-between gap-4">
+          <div
+            role="alert"
+            className="mb-6 p-4 rounded-lg bg-[#FDECE9] border border-error/25 text-[#8C1818] flex items-center justify-between gap-4"
+          >
             <span className="text-body-sm">{error}</span>
             <button
               type="button"
@@ -272,46 +272,48 @@ export function ServicesPage() {
         )}
 
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-7 h-7 animate-spin text-secondary" />
+          <div
+            role="status"
+            className="py-16 flex flex-col items-center justify-center gap-3"
+          >
+            <Loader2 className="w-6 h-6 animate-spin text-secondary" aria-hidden="true" />
             <p className="text-body-sm text-on-surface-variant">
-              Loading local services...
+              Loading directory entries…
             </p>
           </div>
         ) : filteredServices.length === 0 ? (
-          <div className="p-12 text-center bg-surface-container-lowest rounded-2xl border border-primary/10 space-y-3">
-            <AlertTriangle className="w-8 h-8 text-caution mx-auto" />
+          <div className="p-12 text-center bg-surface-container-lowest rounded-xl border border-primary/12 space-y-3">
+            <AlertTriangle className="w-7 h-7 text-[#7A4406] mx-auto" aria-hidden="true" />
             <h2 className="font-serif text-headline-sm text-primary">
               No services match these filters
             </h2>
             <p className="text-body-sm text-on-surface-variant">
-              Try turning off Confirmed Accessible Only or clearing your search query to view reference records with unverified accessibility.
+              Uncheck Confirmed Accessible Only or clear your search query to view public reference records with unknown accessibility.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="h-11 px-5 rounded-lg bg-primary-container text-on-primary text-label-lg"
+              className="h-11 px-5 rounded-md bg-primary-container text-on-primary text-label-lg"
             >
               Reset All Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredServices.map((svc) => {
               const catMeta = SERVICE_CATEGORIES.find(
                 (c) => c.value === svc.category
               );
-              const Icon = CATEGORY_ICONS[svc.category] || Compass;
 
               return (
                 <article
                   key={svc.id}
-                  className="bg-surface-container-lowest rounded-xl p-6 border border-primary/12 shadow-editorial-sm hover:shadow-editorial-md hover:border-lagoon/40 transition-all flex flex-col justify-between gap-4"
+                  className="bg-surface-container-lowest rounded-xl p-5 sm:p-6 border border-primary/12 hover:border-primary/25 transition-colors flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-container text-primary text-label-caps uppercase">
-                        <Icon className="w-3.5 h-3.5 text-secondary" />
+                    {/* Single-line Kicker + Provenance */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-label-caps uppercase tracking-wider text-secondary">
                         {catMeta?.label || svc.category}
                       </span>
                       <DataProvenanceBadge
@@ -321,11 +323,11 @@ export function ServicesPage() {
                     </div>
 
                     <div>
-                      <h2 className="font-serif text-headline-sm text-primary leading-snug">
+                      <h2 className="font-serif text-[20px] font-semibold text-primary leading-snug">
                         {svc.name}
                       </h2>
-                      <p className="text-label-md text-secondary flex items-center gap-1 mt-1">
-                        <MapPin className="w-3.5 h-3.5" />
+                      <p className="text-label-md text-on-surface-variant inline-flex items-center gap-1 mt-1">
+                        <MapPin className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
                         {svc.region}
                       </p>
                     </div>
@@ -343,29 +345,29 @@ export function ServicesPage() {
 
                   <div className="space-y-3 pt-4 border-t border-primary/10">
                     <div className="space-y-1.5 text-[13px] text-on-surface">
-                      <div className="flex items-start gap-2">
-                        <Phone className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
+                      <p className="flex items-start gap-2">
+                        <Phone className="w-3.5 h-3.5 text-secondary shrink-0 mt-1" aria-hidden="true" />
                         <span>{svc.contactInfo}</span>
-                      </div>
-                      <div className="flex items-start gap-2 text-on-surface-variant">
-                        <Wallet className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
+                      </p>
+                      <p className="flex items-start gap-2 text-on-surface-variant">
+                        <Wallet className="w-3.5 h-3.5 text-secondary shrink-0 mt-1" aria-hidden="true" />
                         <span>{svc.estimatedCostNote}</span>
-                      </div>
+                      </p>
                     </div>
 
                     {svc.destinationIds?.length > 0 && (
-                      <div className="pt-2 border-t border-primary/8 space-y-1.5">
-                        <span className="text-label-caps uppercase text-outline block">
-                          Linked Destinations
+                      <div className="pt-2.5 border-t border-primary/8 space-y-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block">
+                          Serves Destinations
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {svc.destinationIds.map((destId) => (
                             <Link
                               key={destId}
                               to={`/destinations/${destId}`}
-                              className="px-2.5 py-1 rounded-full bg-ivory border border-primary/15 text-[12px] font-semibold text-primary hover:border-lagoon hover:text-secondary transition-colors capitalize"
+                              className="px-2.5 py-0.5 rounded bg-ivory border border-primary/15 text-[12px] font-medium text-primary hover:border-lagoon hover:text-secondary transition-colors"
                             >
-                              {destId.replace(/-/g, " ")}
+                              {formatDestinationName(destId)}
                             </Link>
                           ))}
                         </div>

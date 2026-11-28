@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * FacilityStatusBadge: Always uses icon + text + color (never color alone).
+ * FacilityStatusBadge: Always pairs icon + explicit text + WCAG AA contrast color (never color alone).
  * Strictly honors "confirmed" | "unavailable" | "unknown".
  */
 export function FacilityStatusBadge({ status = "unknown", compact = false, className }) {
@@ -20,7 +20,7 @@ export function FacilityStatusBadge({ status = "unknown", compact = false, class
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full bg-verified-tint text-verified border border-verified/20 font-semibold",
+          "inline-flex items-center gap-1.5 rounded-md bg-[#E8F4EE] text-[#14533B] border border-[#1F6F50]/25 font-semibold",
           compact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-label-md",
           className
         )}
@@ -35,7 +35,7 @@ export function FacilityStatusBadge({ status = "unknown", compact = false, class
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full bg-error-container/70 text-on-error-container border border-error/25 font-semibold",
+          "inline-flex items-center gap-1.5 rounded-md bg-[#FDECE9] text-[#8C1818] border border-error/25 font-semibold",
           compact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-label-md",
           className
         )}
@@ -49,7 +49,7 @@ export function FacilityStatusBadge({ status = "unknown", compact = false, class
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-caution-tint text-caution border border-caution/25 font-semibold",
+        "inline-flex items-center gap-1.5 rounded-md bg-[#FDF5EB] text-[#7A4406] border border-[#B86B14]/30 font-semibold",
         compact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-label-md",
         className
       )}
@@ -61,7 +61,8 @@ export function FacilityStatusBadge({ status = "unknown", compact = false, class
 }
 
 /**
- * DataProvenanceBadge: Clearly distinguishes simulated demo records from partially verified / official references.
+ * DataProvenanceBadge: Distinguishes simulated demo records from partially verified / official references
+ * using high-contrast text + icon.
  */
 export function DataProvenanceBadge({ status, isDemoData, className }) {
   const isDemo = isDemoData === true || status === "simulated_demo";
@@ -70,7 +71,7 @@ export function DataProvenanceBadge({ status, isDemoData, className }) {
       <span
         title="Simulated demonstration record — verify real-world conditions before travelling"
         className={cn(
-          "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-unverified-tint text-unverified border border-unverified/25",
+          "inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#EEF2F1] text-[#3B4A48] border border-[#5A6A68]/25",
           className
         )}
       >
@@ -84,7 +85,7 @@ export function DataProvenanceBadge({ status, isDemoData, className }) {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-verified-tint text-verified border border-verified/20",
+          "inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#E8F4EE] text-[#14533B] border border-[#1F6F50]/25",
           className
         )}
       >
@@ -97,7 +98,7 @@ export function DataProvenanceBadge({ status, isDemoData, className }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-caution-tint text-caution border border-caution/20",
+        "inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#FDF5EB] text-[#7A4406] border border-[#B86B14]/25",
         className
       )}
     >
@@ -112,13 +113,13 @@ export function MatchCategoryBadge({ category, score, className }) {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur-md px-3 py-1.5 shadow-sm border border-verified/20 text-primary",
+          "inline-flex items-center gap-1.5 rounded-md bg-surface-container-lowest/95 backdrop-blur-sm px-2.5 py-1 shadow-sm border border-[#1F6F50]/30 text-[#14533B]",
           className
         )}
       >
-        <ShieldCheck className="w-4 h-4 text-verified shrink-0" strokeWidth={2} aria-hidden="true" />
+        <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
         <span className="text-label-caps uppercase tracking-wider tabular-nums">
-          {typeof score === "number" ? `${score}% Recommended` : "Recommended Match"}
+          {typeof score === "number" ? `${score}/100 · Recommended` : "Recommended"}
         </span>
       </span>
     );
@@ -128,13 +129,13 @@ export function MatchCategoryBadge({ category, score, className }) {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur-md px-3 py-1.5 shadow-sm border border-caution/30 text-primary",
+          "inline-flex items-center gap-1.5 rounded-md bg-surface-container-lowest/95 backdrop-blur-sm px-2.5 py-1 shadow-sm border border-[#B86B14]/35 text-[#7A4406]",
           className
         )}
       >
-        <HelpCircle className="w-4 h-4 text-caution shrink-0" strokeWidth={2} aria-hidden="true" />
+        <HelpCircle className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
         <span className="text-label-caps uppercase tracking-wider tabular-nums">
-          {typeof score === "number" ? `${score}% Needs Verification` : "Needs Verification"}
+          {typeof score === "number" ? `${score}/100 · Verify Locally` : "Needs Verification"}
         </span>
       </span>
     );
@@ -143,29 +144,29 @@ export function MatchCategoryBadge({ category, score, className }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur-md px-3 py-1.5 shadow-sm border border-error/30 text-on-error-container",
+        "inline-flex items-center gap-1.5 rounded-md bg-surface-container-lowest/95 backdrop-blur-sm px-2.5 py-1 shadow-sm border border-error/35 text-[#8C1818]",
         className
       )}
     >
-      <Ban className="w-4 h-4 text-error shrink-0" strokeWidth={2} aria-hidden="true" />
+      <Ban className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
       <span className="text-label-caps uppercase tracking-wider tabular-nums">
-        Incompatible{typeof score === "number" ? ` • ${score}%` : ""}
+        Incompatible{typeof score === "number" ? ` · ${score}/100` : ""}
       </span>
     </span>
   );
 }
 
-export function PlannerModeBadge({ mode, className }) {
+export function PlannerModeBadge({ mode, modelUsed, className }) {
   if (mode === "ai") {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-label-caps uppercase tracking-wider bg-secondary-container/60 text-on-secondary-container border border-secondary/20",
+          "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-label-caps uppercase tracking-wider bg-[#E3F5F2] text-[#0B534F] border border-secondary/25",
           className
         )}
       >
         <Sparkles className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-        <span>AI-Generated (Gemini)</span>
+        <span>Gemini AI{modelUsed ? ` · ${modelUsed}` : ""}</span>
       </span>
     );
   }
@@ -173,12 +174,12 @@ export function PlannerModeBadge({ mode, className }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-label-caps uppercase tracking-wider bg-caution-tint text-caution border border-caution/30",
+        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-label-caps uppercase tracking-wider bg-[#FDF5EB] text-[#7A4406] border border-[#B86B14]/30",
         className
       )}
     >
       <Cpu className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-      <span>Rule-Based Deterministic Plan</span>
+      <span>Rule-Based Fallback</span>
     </span>
   );
 }

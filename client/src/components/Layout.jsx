@@ -1,13 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import {
-  Accessibility,
-  Bookmark,
-  Compass,
-  Menu,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { Bookmark, Menu, X } from "lucide-react";
 import { useTrips } from "@/context/TripsContext";
 import { SavedTripsDrawer } from "./SavedTripsDrawer";
 import { cn } from "@/lib/utils";
@@ -21,19 +14,19 @@ function CompassBrandMark({ className = "w-8 h-8" }) {
       className={className}
       aria-hidden="true"
     >
-      <rect width="36" height="36" rx="9" fill="#163C3A" />
-      <circle cx="18" cy="18" r="11" stroke="#FAF8F3" strokeWidth="1.6" />
+      <rect width="36" height="36" rx="8" fill="#163C3A" />
+      <circle cx="18" cy="18" r="11" stroke="#FAF8F3" strokeWidth="1.5" />
       <path d="M18 8.5L21.2 18L18 27.5L14.8 18L18 8.5Z" fill="#C46B48" />
       <path d="M18 8.5L21.2 18H14.8L18 8.5Z" fill="#a1f1ea" />
-      <circle cx="18" cy="18" r="2.2" fill="#FAF8F3" />
+      <circle cx="18" cy="18" r="2" fill="#FAF8F3" />
     </svg>
   );
 }
 
 const NAV_ITEMS = [
   { to: "/", label: "Home", end: true },
-  { to: "/discover", label: "Destination Explorer" },
-  { to: "/planner", label: "AI Trip Planner" },
+  { to: "/discover", label: "Explore" },
+  { to: "/planner", label: "Trip Planner" },
   { to: "/services", label: "Local Services" },
 ];
 
@@ -44,41 +37,44 @@ export function Layout({ children }) {
   const latestTrip = savedTrips[0];
   const isItineraryRoute = location.pathname.startsWith("/itineraries/");
 
+  // Close mobile menu automatically on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       {/* Skip to main content for keyboard accessibility */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-on-primary focus:text-label-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:px-4 focus:py-2.5 focus:rounded-md focus:bg-primary focus:text-on-primary focus:text-label-lg"
       >
         Skip to main content
       </a>
 
-      {/* Fixed Stitch Editorial Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-ivory/95 backdrop-blur-md border-b border-primary/10 shadow-[0_1px_8px_rgba(0,0,0,0.04)] no-print">
-        <div className="h-20 max-w-[1360px] mx-auto px-margin-mobile md:px-margin flex items-center justify-between gap-4">
-          {/* Left: Brand + Accessibility First pill */}
-          <div className="flex items-center gap-5 shrink-0">
-            <Link
-              to="/"
-              className="flex items-center gap-2.5 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-            >
-              <CompassBrandMark className="w-8 h-8 shrink-0 transition-transform duration-300 group-hover:scale-105" />
-              <span className="font-serif text-headline-sm text-primary-container tracking-tight">
+      {/* Fixed Editorial Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-ivory/95 backdrop-blur-md border-b border-primary/10 no-print">
+        <div className="h-[72px] max-w-[1360px] mx-auto px-margin-mobile md:px-margin flex items-center justify-between gap-4">
+          {/* Left: Brand Lockup */}
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 rounded-md py-1 shrink-0"
+          >
+            <CompassBrandMark className="w-8 h-8 shrink-0" />
+            <div className="flex flex-col">
+              <span className="font-serif text-[20px] leading-none font-semibold text-primary-container tracking-tight">
                 CeylonCompass
               </span>
-            </Link>
-
-            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container border border-secondary/20">
-              <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
-              <span className="text-label-caps uppercase">Accessibility First</span>
+              <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.12em] text-on-surface-variant mt-1">
+                Accessible Sri Lanka
+              </span>
             </div>
-          </div>
+          </Link>
 
           {/* Center Navigation */}
           <nav
-            aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-6"
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-7"
           >
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -87,10 +83,10 @@ export function Layout({ children }) {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "text-label-lg transition-colors py-1",
+                    "text-label-lg transition-colors py-1.5 border-b-2",
                     isActive
-                      ? "text-primary font-bold border-b-2 border-primary-container pb-1"
-                      : "text-on-surface-variant hover:text-on-surface"
+                      ? "text-primary font-semibold border-primary-container"
+                      : "text-on-surface-variant hover:text-primary border-transparent"
                   )
                 }
               >
@@ -101,65 +97,66 @@ export function Layout({ children }) {
             {latestTrip ? (
               <Link
                 to={`/itineraries/${latestTrip.id}`}
+                aria-current={isItineraryRoute ? "page" : undefined}
                 className={cn(
-                  "text-label-lg transition-colors py-1",
+                  "text-label-lg transition-colors py-1.5 border-b-2",
                   isItineraryRoute
-                    ? "text-primary font-bold border-b-2 border-primary-container pb-1"
-                    : "text-on-surface-variant hover:text-on-surface"
+                    ? "text-primary font-semibold border-primary-container"
+                    : "text-on-surface-variant hover:text-primary border-transparent"
                 )}
               >
-                My Itinerary
+                Current Itinerary
               </Link>
             ) : (
               <button
                 type="button"
                 onClick={openDrawer}
                 className={cn(
-                  "text-label-lg transition-colors py-1",
+                  "text-label-lg transition-colors py-1.5 border-b-2",
                   isItineraryRoute
-                    ? "text-primary font-bold border-b-2 border-primary-container pb-1"
-                    : "text-on-surface-variant hover:text-on-surface"
+                    ? "text-primary font-semibold border-primary-container"
+                    : "text-on-surface-variant hover:text-primary border-transparent"
                 )}
               >
-                My Itinerary
+                Saved Trips
               </button>
             )}
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={openDrawer}
-              aria-label={`Open Saved Trips (${savedTrips.length})`}
-              className="inline-flex items-center gap-2 h-11 px-3.5 rounded-lg bg-surface-container-lowest border border-primary/15 text-primary hover:bg-surface-container-low transition-colors text-label-md"
+              aria-label={`Open saved trips (${savedTrips.length} saved)`}
+              className="inline-flex items-center gap-2 h-11 px-3.5 rounded-md bg-surface-container-lowest border border-primary/15 text-primary hover:bg-surface-container-low transition-colors text-label-md"
             >
-              <Bookmark className="w-4 h-4 text-secondary" strokeWidth={1.75} />
-              <span className="hidden sm:inline">Saved Trips</span>
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold tabular-nums">
+              <Bookmark className="w-4 h-4 text-secondary" strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden sm:inline">Saved</span>
+              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded bg-surface-container text-primary text-[11px] font-bold tabular-nums">
                 {savedTrips.length}
               </span>
             </button>
 
             <Link
               to="/planner"
-              className="hidden sm:inline-flex items-center justify-center gap-2 h-12 px-5 rounded-lg bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors shadow-sm"
+              className="hidden sm:inline-flex items-center justify-center h-11 px-5 rounded-md bg-primary-container text-on-primary text-label-lg hover:bg-primary transition-colors"
             >
-              <Compass className="w-4 h-4 text-secondary-fixed" strokeWidth={1.75} />
-              <span>Plan My Trip</span>
+              Plan My Trip
             </Link>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden flex items-center justify-center w-11 h-11 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors"
+              aria-controls="mobile-primary-nav"
+              className="lg:hidden flex items-center justify-center w-11 h-11 rounded-md text-primary hover:bg-surface-container transition-colors"
             >
               {mobileMenuOpen ? (
-                <X className="w-5 h-5" strokeWidth={1.75} />
+                <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <Menu className="w-5 h-5" strokeWidth={1.75} />
+                <Menu className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
               )}
             </button>
           </div>
@@ -167,16 +164,19 @@ export function Layout({ children }) {
 
         {/* Mobile Navigation Panel */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-ivory border-t border-primary/10 px-margin-mobile py-4 space-y-2 shadow-editorial-md">
+          <nav
+            id="mobile-primary-nav"
+            aria-label="Mobile navigation"
+            className="lg:hidden bg-ivory border-t border-primary/10 px-margin-mobile py-4 space-y-1.5 shadow-editorial-md"
+          >
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    "block px-4 py-3 rounded-lg text-label-lg transition-colors",
+                    "block px-4 py-3 rounded-md text-label-lg transition-colors",
                     isActive
                       ? "bg-primary-container text-on-primary"
                       : "text-on-surface hover:bg-surface-container"
@@ -192,62 +192,57 @@ export function Layout({ children }) {
                 setMobileMenuOpen(false);
                 openDrawer();
               }}
-              className="w-full text-left px-4 py-3 rounded-lg text-label-lg text-on-surface hover:bg-surface-container flex items-center justify-between"
+              className="w-full text-left px-4 py-3 rounded-md text-label-lg text-on-surface hover:bg-surface-container flex items-center justify-between"
             >
-              <span>Saved Trips &amp; My Itinerary</span>
-              <span className="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-md tabular-nums">
+              <span>Saved Itineraries</span>
+              <span className="px-2 py-0.5 rounded bg-surface-container-high text-primary text-label-md tabular-nums">
                 {savedTrips.length}
               </span>
             </button>
-            <Link
-              to="/planner"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block w-full text-center py-3 rounded-lg bg-primary text-on-primary text-label-lg"
-            >
-              Plan My Trip
-            </Link>
-          </div>
+            <div className="pt-2">
+              <Link
+                to="/planner"
+                className="flex items-center justify-center w-full h-12 rounded-md bg-primary text-on-primary text-label-lg"
+              >
+                Plan My Trip
+              </Link>
+            </div>
+          </nav>
         )}
       </header>
 
       {/* Main Content */}
-      <main id="main-content" className="w-full pt-20 flex-1">
+      <main id="main-content" className="w-full pt-[72px] flex-1">
         {children}
       </main>
 
-      {/* Editorial Footer faithful to Stitch */}
-      <footer className="w-full bg-ivory border-t border-primary/10 text-on-surface-variant pt-space-xl pb-space-lg no-print">
+      {/* Editorial Footer */}
+      <footer className="w-full bg-ivory border-t border-primary/10 text-on-surface-variant pt-14 pb-10 no-print">
         <div className="max-w-[1360px] mx-auto px-margin-mobile md:px-margin">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-xl pb-space-xl">
-            <div className="lg:col-span-2 space-y-4 pr-0 lg:pr-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-10">
+            <div className="lg:col-span-5 space-y-3 pr-0 lg:pr-8">
               <Link to="/" className="inline-flex items-center gap-2.5">
                 <CompassBrandMark className="w-7 h-7" />
                 <span className="font-serif text-headline-sm text-primary tracking-tight">
                   CeylonCompass
                 </span>
               </Link>
-              <p className="text-body-sm text-on-surface-variant leading-relaxed max-w-sm">
-                Explore Sri Lanka. Your Way. An editorial, accessibility-first travel companion pairing deterministic CompassMatch filtering with transparent verification data.
+              <p className="text-body-sm text-on-surface-variant leading-relaxed max-w-md">
+                Explore Sri Lanka. Your Way. Field-grounded accessibility intelligence across Sri Lanka's eastern coast, ancient capitals, and hill country—separating confirmed facilities from unknown conditions before you travel.
               </p>
-              <div className="flex items-center gap-2 text-on-secondary-container">
-                <Accessibility className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                <span className="text-label-md">
-                  Honest physical, sensory &amp; transit status — never presenting unknown data as confirmed.
-                </span>
-              </div>
             </div>
 
-            <div className="space-y-3">
-              <h3 className="font-serif text-headline-sm text-primary">
-                Regional Guides
-              </h3>
+            <div className="lg:col-span-3 space-y-2.5">
+              <h2 className="text-label-caps uppercase tracking-widest text-primary">
+                Regions Covered
+              </h2>
               <ul className="space-y-2 text-body-sm">
                 <li>
                   <Link
                     to="/discover?region=Eastern+Province"
                     className="hover:text-primary transition-colors"
                   >
-                    Eastern Province
+                    Eastern Province (Pasikudah, Batticaloa, Trinco)
                   </Link>
                 </li>
                 <li>
@@ -255,7 +250,7 @@ export function Layout({ children }) {
                     to="/discover?region=North+Central+Province"
                     className="hover:text-primary transition-colors"
                   >
-                    Polonnaruwa Heritage
+                    North Central (Polonnaruwa UNESCO)
                   </Link>
                 </li>
                 <li>
@@ -263,7 +258,7 @@ export function Layout({ children }) {
                     to="/discover?region=Uva+Province"
                     className="hover:text-primary transition-colors"
                   >
-                    Uva Highlands (Ella)
+                    Uva Highlands (Ella &amp; Nine Arch)
                   </Link>
                 </li>
                 <li>
@@ -271,30 +266,30 @@ export function Layout({ children }) {
                     to="/discover?region=Eastern-Uva+Border"
                     className="hover:text-primary transition-colors"
                   >
-                    Gal Oya Reserve
+                    Gal Oya &amp; Senanayake Samudraya
                   </Link>
                 </li>
               </ul>
             </div>
 
-            <div className="space-y-3">
-              <h3 className="font-serif text-headline-sm text-primary">
-                Plan &amp; Navigate
-              </h3>
+            <div className="lg:col-span-2 space-y-2.5">
+              <h2 className="text-label-caps uppercase tracking-widest text-primary">
+                Companion Tools
+              </h2>
               <ul className="space-y-2 text-body-sm">
                 <li>
                   <Link to="/discover" className="hover:text-primary transition-colors">
-                    CompassMatch Explorer
+                    Destination Explorer
                   </Link>
                 </li>
                 <li>
                   <Link to="/planner" className="hover:text-primary transition-colors">
-                    AI Trip Planner
+                    Trip Planner
                   </Link>
                 </li>
                 <li>
                   <Link to="/services" className="hover:text-primary transition-colors">
-                    Local Support Directory
+                    Local Services
                   </Link>
                 </li>
                 <li>
@@ -303,23 +298,23 @@ export function Layout({ children }) {
                     onClick={openDrawer}
                     className="hover:text-primary transition-colors"
                   >
-                    Saved Itineraries
+                    Saved Trips ({savedTrips.length})
                   </button>
                 </li>
               </ul>
             </div>
 
-            <div className="space-y-3">
-              <h3 className="font-serif text-headline-sm text-primary">
-                Local Services
-              </h3>
+            <div className="lg:col-span-2 space-y-2.5">
+              <h2 className="text-label-caps uppercase tracking-widest text-primary">
+                Support Categories
+              </h2>
               <ul className="space-y-2 text-body-sm">
                 <li>
                   <Link
                     to="/services?category=accessible_transport"
                     className="hover:text-primary transition-colors"
                   >
-                    Accessible Transport
+                    Accessible Transfers
                   </Link>
                 </li>
                 <li>
@@ -327,7 +322,7 @@ export function Layout({ children }) {
                     to="/services?category=medical_pharmacy"
                     className="hover:text-primary transition-colors"
                   >
-                    Medical &amp; Hospitals
+                    Public Hospitals
                   </Link>
                 </li>
                 <li>
@@ -335,7 +330,7 @@ export function Layout({ children }) {
                     to="/services?category=restroom_reststop"
                     className="hover:text-primary transition-colors"
                   >
-                    Restrooms &amp; Rest Stops
+                    Rest Stops
                   </Link>
                 </li>
                 <li>
@@ -343,19 +338,19 @@ export function Layout({ children }) {
                     to="/services?category=guide_rental"
                     className="hover:text-primary transition-colors"
                   >
-                    Guides &amp; Mobility Support
+                    Guides &amp; Assistance
                   </Link>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-primary/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-body-sm">
-            <p>
-              © {new Date().getFullYear()} CeylonCompass. Built for accessible, dignified travel across Sri Lanka.
+          <div className="pt-6 border-t border-primary/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-body-sm">
+            <p className="text-on-surface-variant">
+              © {new Date().getFullYear()} CeylonCompass · Unknown accessibility is never reported as confirmed.
             </p>
-            <p className="text-label-md text-outline">
-              Emergency Ambulance (Sri Lanka): <strong className="text-primary">1990 Suwa Seriya</strong> • Tourist Police: <strong className="text-primary">1912</strong>
+            <p className="text-label-md text-on-surface-variant tabular-nums">
+              Sri Lanka Emergency Ambulance: <strong className="text-primary">1990 Suwa Seriya</strong> · Tourist Police: <strong className="text-primary">1912</strong>
             </p>
           </div>
         </div>
