@@ -8,6 +8,7 @@ import { DestinationDetailPage } from "@/pages/DestinationDetailPage";
 import { PlannerPage } from "@/pages/PlannerPage";
 import { ItineraryPage } from "@/pages/ItineraryPage";
 import { ServicesPage } from "@/pages/ServicesPage";
+import { MyTripsPage } from "@/pages/MyTripsPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -58,6 +59,8 @@ export default function App() {
             <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/destinations/:id" element={<DestinationDetailPage />} />
             <Route path="/planner" element={<PlannerPage />} />
+            <Route path="/trips" element={<MyTripsPage />} />
+            <Route path="/my-trips" element={<MyTripsPage />} />
             <Route path="/itineraries/:id" element={<ItineraryPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="*" element={<NotFoundPage />} />

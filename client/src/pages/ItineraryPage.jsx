@@ -173,8 +173,12 @@ export function ItineraryPage() {
     const fromState =
       location.state?.itinerary?.id === id ? location.state.itinerary : null;
 
+    // Check if we have this trip locally saved in TripsContext or passed in route state
+    const localSaved = savedTrips.find((t) => t.id === id);
+    const initialTrip = fromState || localSaved;
+
     // Always try persisted backend copy first so F5 refresh loads latest stored data
-    setLoading(!fromState);
+    setLoading(!initialTrip);
     setError(null);
     api
       .getItineraryById(id)
@@ -185,9 +189,9 @@ export function ItineraryPage() {
       })
       .catch((err) => {
         if (!active) return;
-        if (err.status === 404 && fromState) {
-          setItinerary(fromState);
-          setIsSaved(Boolean(location.state?.saved));
+        if (initialTrip) {
+          setItinerary(initialTrip);
+          setIsSaved(Boolean(localSaved || location.state?.saved));
         } else {
           setError(err.message || "Could not find this saved itinerary.");
         }

@@ -28,6 +28,7 @@ const NAV_ITEMS = [
   { to: "/discover", label: "Explore" },
   { to: "/planner", label: "Plan a Trip" },
   { to: "/services", label: "Local Services" },
+  { to: "/trips", label: "My Trips" },
 ];
 
 export function Layout({ children }) {
@@ -93,34 +94,6 @@ export function Layout({ children }) {
                 {item.label}
               </NavLink>
             ))}
-
-            {latestTrip ? (
-              <Link
-                to={`/itineraries/${latestTrip.id}`}
-                aria-current={isItineraryRoute ? "page" : undefined}
-                className={cn(
-                  "text-label-lg transition-colors py-1.5 border-b-2",
-                  isItineraryRoute
-                    ? "text-primary font-semibold border-primary-container"
-                    : "text-on-surface-variant hover:text-primary border-transparent"
-                )}
-              >
-                My Trip
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={openDrawer}
-                className={cn(
-                  "text-label-lg transition-colors py-1.5 border-b-2",
-                  isItineraryRoute
-                    ? "text-primary font-semibold border-primary-container"
-                    : "text-on-surface-variant hover:text-primary border-transparent"
-                )}
-              >
-                My Trips
-              </button>
-            )}
           </nav>
 
           {/* Right Actions */}
